@@ -16,7 +16,8 @@ The contracts between the parts of the project. Each collection is described by 
 | `settings` | mentor panel | all | [settings.md](settings.md) | draft, awaiting approval |
 | `access` | mentor panel | — | `access.md` | not described |
 | `feedback` | feedback | analytics | `feedback.md` | not described |
-| `events` | analytics | all parts write | `events.md` | not described |
+| `events` | analytics | all parts write | [events.md](events.md) | described |
+| `analytics_*` | analytics | Grafana | [analytics.md](analytics.md) | described |
 
 ## What a collection description contains
 
@@ -29,7 +30,7 @@ The contracts between the parts of the project. Each collection is described by 
 
 ## Events written by PR review and reminders
 
-Until `events` is described, these parts write documents of the form `{ type, source, at, ...data }`, where `source` is `pr-review` or `reminders`.
+The full description is in [events.md](events.md). Documents have the form `{ type, source, at, ...data }`, where `source` is `pr-review` or `reminders`.
 
 | `type` | Data |
 |---|---|

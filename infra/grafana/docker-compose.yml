@@ -1,0 +1,31 @@
+# Grafana with the Firestore data source and the MentorFlow dashboard.
+#   cd infra/grafana && docker compose up -d   →   http://localhost:3000
+# Reads FIREBASE_PROJECT_ID and FIREBASE_SERVICE_ACCOUNT (JSON or base64, as written by
+# `npm run env:firebase`) from the project .env. If the infrastructure compose file adds n8n
+# later, this service can move there unchanged.
+services:
+  grafana:
+    image: grafana/grafana:11.3.0
+    env_file: ../../.env
+    environment:
+      GF_INSTALL_PLUGINS: pgollangi-firestore-datasource
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_DEFAULT_THEME: light
+      GF_DATE_FORMATS_DEFAULT_TIMEZONE: Europe/Kyiv
+    # the plugin needs the service account as raw JSON; .env keeps it base64
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        case "$$FIREBASE_SERVICE_ACCOUNT" in
+          "{"*) export FIREBASE_SA_JSON="$$FIREBASE_SERVICE_ACCOUNT" ;;
+          *) export FIREBASE_SA_JSON="$$(echo "$$FIREBASE_SERVICE_ACCOUNT" | base64 -d)" ;;
+        esac
+        exec /run.sh
+    ports: ["3000:3000"]
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  grafana-data:

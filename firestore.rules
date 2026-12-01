@@ -1,0 +1,10 @@
+rules_version = '2';
+// MentorFlow has no client apps: n8n and Grafana use a service account, which bypasses these rules.
+// Every direct client access (web or mobile SDK, REST with a user token) is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -135,6 +135,15 @@ try {
   assert.match(seen.data.content, /Seen by <@800>$/);
   console.log("✔ R8–R10 reminders 30/5 min, absence status via modal, start summary, OK");
 
+  // analytics reads everything written above; the mock has no member list, so attendance uses the fallback
+  const refreshed = await (await post("analytics/refresh", { now: "2026-11-24T09:00:00Z" }, internal)).status;
+  assert.equal(refreshed, 200);
+  const day = await waitFor(() => mock.doc("analytics_daily/2026-11-23"), "analytics_daily");
+  assert.deepEqual([day.meetingsHeld, day.absent], [1, 1]);
+  assert.equal(mock.doc(`analytics_meetings/${OCC}`).remindersSent, 2);
+  assert.ok(mock.doc("analytics_summary/current").updatedAt, "summary written");
+  console.log("✔ analytics refresh: daily, meeting and summary documents from real events");
+
   console.log("\nE2E PASSED");
 } catch (e) {
   failed = true;

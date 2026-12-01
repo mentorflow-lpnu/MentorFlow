@@ -10,6 +10,7 @@ services/
   discord-router/  the Discord interactions entry point
   pr-review/       PR review (+ apps-script/ for the tasks sheet)
   reminders/       meeting reminders
+  analytics/       hourly aggregation of events into analytics_* for Grafana
   <service>/
     src/           logic (ES modules, no external dependencies)
     test/          unit tests (node:test)
@@ -37,6 +38,8 @@ A new part (for example, the mentor panel) is added as another `services/<name>/
 | `npm run e2e` | a real n8n with all workflows against the mocked Firestore, Discord and GitHub |
 | `npm run build` | builds `workflows/*.json` from `services/*/workflows.mjs` |
 | `npm run env:firebase -- <key.json>` | writes `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT` (base64) into `.env` |
+| `npm run firestore:check` | read-only check that the key works; document count per collection |
+| `npm run grafana:build` | builds `infra/grafana/dashboards/mentorflow-analytics.json` |
 
 `npm run e2e` needs n8n 2.x and Node 24. Their paths are set with `N8N_BIN` and `N8N_NODE`.
 
@@ -86,6 +89,7 @@ n8n doesn't read `.env` by itself: the variables must be in the environment of t
 | `mfPrInteractions` | the Resend button | Webhook `mentorflow/internal/pr` |
 | `mfReminderTick` | reminders 30 and 5 min before, meeting start | every minute (+ Webhook `mentorflow/reminders/tick` for tests) |
 | `mfReminderInteractions` | "I can't attend today", the status form, OK | Webhook `mentorflow/internal/mt` |
+| `mfAnalyticsRefresh` | `analytics_*` collections for Grafana | every hour (+ Webhook `mentorflow/analytics/refresh` for tests) |
 
 The test webhooks require the `X-MentorFlow-Secret` header; a custom `now` is accepted only with `MF_ALLOW_NOW=true`.
 

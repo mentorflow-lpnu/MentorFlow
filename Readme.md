@@ -11,6 +11,7 @@ The team keeps code on GitHub, tasks in a Google Sheet, talks in Discord and mee
 - **PR review** — a task moves to `Ready for Review` in the sheet, and the bot posts a card for its PR that mentions the right team. Reactions show the PR state, and the card can be resent after 12 hours without a review.
 - **Meeting reminders** — reminder cards 30 and 5 minutes before a meeting mention its participants and link the Zoom call. People who can't attend leave a status, and the bot posts a summary when the meeting starts.
 - **Feedback** — a Google Form at the end of each sprint feeds Firestore and a Grafana dashboard; very negative feedback is sent to the mentor right away.
+- **Analytics** — every hour n8n turns PR and meeting events into ready-made numbers in Firestore, and a Grafana dashboard shows PRs, review wait, meeting attendance and student activity.
 - **Mentor panel** — the `/mentor` command manages meetings, templates, announcements, settings, access and a calendar subscription (`.ics`).
 
 ```mermaid
@@ -34,9 +35,10 @@ Requirements: Node.js 24 and n8n 2.x.
 npm test          # unit tests
 npm run e2e       # real n8n against mocked Discord, GitHub and Firestore
 npm run build     # build workflows/*.json for import into n8n
+npm run firestore:check   # check the Firebase key in .env (read-only)
 ```
 
-Copy `.env.example` to `.env` and fill it in. `npm run env:firebase -- <service-account.json>` writes the Firebase key into `.env`. See the [development guide](docs/guides/development.md) for importing workflows and the required n8n settings.
+Copy `.env.example` to `.env` and fill it in. `npm run env:firebase -- <service-account.json>` writes the Firebase key into `.env`. See the [development guide](docs/guides/development.md) for importing workflows and the required n8n settings, [firebase.md](docs/guides/firebase.md) for the database and [grafana.md](docs/guides/grafana.md) for the dashboard.
 
 ## Status
 
@@ -44,7 +46,8 @@ Copy `.env.example` to `.env` and fill it in. `npm run env:firebase -- <service-
 |---|---|
 | Discord router, PR review, meeting reminders | implemented and tested with mocks; live run pending |
 | Mentor panel | not started |
-| Feedback, analytics, calendar export, infrastructure | not started |
+| Firebase config, analytics, Grafana dashboard | implemented and tested with mocks; live run pending |
+| Feedback, calendar export, infrastructure | not started |
 
 Task-level progress: [docs/tasks](docs/tasks/README.md).
 
