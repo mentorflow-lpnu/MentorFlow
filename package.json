@@ -8,6 +8,7 @@
     "e2e": "node test/e2e/run.mjs",
     "env:firebase": "node scripts/set-firebase-env.mjs",
     "firestore:check": "node scripts/check-firestore.mjs",
+    "analytics:refresh": "node scripts/run-analytics.mjs",
     "grafana:build": "node infra/grafana/build-dashboard.mjs"
   }
 }

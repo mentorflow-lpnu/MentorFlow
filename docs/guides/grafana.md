@@ -29,6 +29,8 @@ The dashboard is empty until the analytics workflow has run:
 1. Import `workflows/mfAnalyticsRefresh.json` into n8n and publish it like the other workflows ([development.md](development.md)).
 2. It runs every hour. To run it now: `POST /webhook/mentorflow/analytics/refresh` with the `X-MentorFlow-Secret` header, or **Execute workflow** in n8n.
 
+Without n8n, `npm run analytics:refresh` runs the same code once from your machine with the key in `.env` and prints what it wrote. Without `DISCORD_BOT_TOKEN` attendance counts only the people the bot saw.
+
 For attendance by roles the bot needs **Server Members Intent** (Developer Portal → Bot → Privileged Gateway Intents). Without it attendance counts only the people the bot saw.
 
 ## Panels

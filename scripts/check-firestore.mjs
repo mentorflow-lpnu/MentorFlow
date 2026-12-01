@@ -1,27 +1,10 @@
 // Usage: npm run firestore:check [-- --env <file>]
 // Read-only check of the Firebase setup: the key in .env works, Firestore answers,
 // and how many documents each MentorFlow collection has. Prints nothing secret.
-import { existsSync } from "node:fs";
 import { createFirestore } from "../services/common/src/firestore.js";
+import { http, loadEnv } from "./local-http.mjs";
 
-const args = process.argv.slice(2);
-const envIndex = args.indexOf("--env");
-const envFile = envIndex >= 0 ? args[envIndex + 1] : ".env";
-if (!existsSync(envFile)) {
-  console.error(`${envFile} not found: copy .env.example to .env and run npm run env:firebase -- <key.json>`);
-  process.exit(1);
-}
-process.loadEnvFile(envFile);
-
-// n8n's this.helpers.httpRequest on top of fetch, as much as the shared clients use it
-async function http({ method = "GET", url, body, headers = {}, json, returnFullResponse }) {
-  const isForm = typeof body === "string";
-  const res = await fetch(url, { method, headers, body: body === undefined ? undefined : isForm ? body : JSON.stringify(body) });
-  const text = await res.text();
-  let parsed = text;
-  if (json && text) try { parsed = JSON.parse(text); } catch {}
-  return returnFullResponse ? { statusCode: res.status, body: parsed, headers: Object.fromEntries(res.headers) } : parsed;
-}
+await loadEnv();
 
 const COLLECTIONS = [
   "settings", "meetings", "meeting_exceptions", "meeting_occurrences", "absences", "pr_cards", "events",
