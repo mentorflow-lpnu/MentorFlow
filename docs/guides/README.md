@@ -10,7 +10,7 @@ How to set up, run and use the system. Feature specifications (what we build and
 | [discord-router.md](discord-router.md) | the Discord interactions entry point and how to plug a part into it | written |
 | [tasks-sheet.md](tasks-sheet.md) | the tasks sheet and installing the Apps Script trigger | written |
 | `setup.md` | the environment from scratch: Firebase, Docker Compose (n8n + Grafana), public HTTPS, the Discord application | not written |
-| `mentor-panel.md` | the mentor's guide to every `/mentor` screen | not written |
+| [mentor-panel.md](mentor-panel.md) | switching the panel on; the mentor's guide to every `/mentor` screen | written |
 | `feedback-form.md` | the Google Form and its Apps Script | not written |
 | `grafana.md` | dashboards, data source, access | not written |
 | `calendar.md` | subscribing to a schedule in Google Calendar and other calendars | not written |
