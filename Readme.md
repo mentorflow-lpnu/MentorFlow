@@ -43,7 +43,7 @@ Copy `.env.example` to `.env` and fill it in. `npm run env:firebase -- <service-
 | Part | Status |
 |---|---|
 | Discord router, PR review, meeting reminders | implemented and tested with mocks; live run pending |
-| Mentor panel | not started |
+| Mentor panel | implemented and tested with mocks; live run pending |
 | Feedback, analytics, calendar export, infrastructure | not started |
 
 Task-level progress: [docs/tasks](docs/tasks/README.md).
@@ -53,6 +53,6 @@ Task-level progress: [docs/tasks](docs/tasks/README.md).
 - [Overview](docs/overview.md) — principles, roles, architecture, technologies
 - [Features](docs/features/) — specifications
 - [Data schemas](docs/schema/README.md) — Firestore collections, the contracts between parts
-- [Guides](docs/guides/README.md) — setup, development, usage
+- [Guides](docs/guides/README.md) — setup, development, usage; [mentor panel](docs/guides/mentor-panel.md)
 - [Tasks and progress](docs/tasks/README.md)
 - [Decisions and open questions](docs/decisions.md)

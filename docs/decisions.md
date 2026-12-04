@@ -25,6 +25,10 @@
 | 2026-11-17 | Each developer owns a separate part; parts connect through the schemas in `docs/schema/` | parallel work without shared tasks |
 | 2026-11-22 | Code is split into `services/<part>/` with ES modules bundled into n8n Code nodes | logic is unit-tested outside n8n; workflows stay thin |
 | 2026-11-22 | Role IDs from the environment give the default label → role map (`dev`, `devops`, `qa`, `qc`) | PR cards mention teams before the mentor panel exists |
+| 2026-12-04 | The panel keeps an unfinished wizard in `panel_drafts/<userId>` | every Discord click is a separate n8n execution; `custom_id` holds at most 100 characters |
+| 2026-12-04 | Server administrators also have panel access | the panel can be set up before the mentor role exists |
+| 2026-12-04 | Moving one meeting also notifies its participants, like a cancel | reminders come at the new time, and people should know why |
+| 2026-12-04 | Starter templates are added with a button, not automatically | the mentor decides; deleting them doesn't bring them back |
 
 ## Consequences of choosing Firestore
 

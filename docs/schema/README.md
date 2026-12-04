@@ -9,12 +9,13 @@ The contracts between the parts of the project. Each collection is described by 
 | `pr_cards` | PR review | analytics | [pr_cards.md](pr_cards.md) | described |
 | `absences` | reminders | analytics | [absences.md](absences.md) | described |
 | `meeting_occurrences` | reminders | analytics | [meeting_occurrences.md](meeting_occurrences.md) | described |
-| `meetings` | mentor panel | reminders, calendar | [meetings.md](meetings.md) | draft, awaiting approval |
-| `meeting_exceptions` | mentor panel | reminders, calendar | [meeting_exceptions.md](meeting_exceptions.md) | draft, awaiting approval |
-| `templates` | mentor panel | — | `templates.md` | not described |
-| `announcements` | mentor panel | analytics | `announcements.md` | not described |
-| `settings` | mentor panel | all | [settings.md](settings.md) | draft, awaiting approval |
-| `access` | mentor panel | — | `access.md` | not described |
+| `meetings` | mentor panel | reminders, calendar | [meetings.md](meetings.md) | described |
+| `meeting_exceptions` | mentor panel | reminders, calendar | [meeting_exceptions.md](meeting_exceptions.md) | described |
+| `templates` | mentor panel | — | [templates.md](templates.md) | described |
+| `announcements` | mentor panel | analytics | [announcements.md](announcements.md) | described |
+| `settings` | mentor panel | all | [settings.md](settings.md) | described |
+| `access` | mentor panel | — | [access.md](access.md) | described |
+| `panel_drafts` | mentor panel | — (internal) | [panel_drafts.md](panel_drafts.md) | described |
 | `feedback` | feedback | analytics | `feedback.md` | not described |
 | `events` | analytics | all parts write | `events.md` | not described |
 
@@ -27,9 +28,9 @@ The contracts between the parts of the project. Each collection is described by 
 - who writes and who reads;
 - indexes, if queries need them.
 
-## Events written by PR review and reminders
+## Events written by PR review, reminders and the mentor panel
 
-Until `events` is described, these parts write documents of the form `{ type, source, at, ...data }`, where `source` is `pr-review` or `reminders`.
+Until `events` is described, these parts write documents of the form `{ type, source, at, ...data }`, where `source` is `pr-review`, `reminders` or `mentor-panel`. Every `mentor-panel` event also has `by` — the Discord ID of who did it.
 
 | `type` | Data |
 |---|---|
@@ -40,3 +41,12 @@ Until `events` is described, these parts write documents of the form `{ type, so
 | `reminder_sent` | `occurrenceId`, `meetingId`, `minutes` |
 | `absence_marked` | `occurrenceId`, `meetingId`, `userId` |
 | `meeting_started` | `occurrenceId`, `meetingId`, `absent` |
+| `meeting_created` | `meetingId`, `meetingType` |
+| `meeting_updated` | `meetingId`, `meetingType` |
+| `meeting_moved` | `meetingId`, `date`, `newDate`, `newTime` |
+| `meeting_cancelled` | `meetingId`, `date` (one meeting) |
+| `meeting_series_cancelled` | `meetingId` |
+| `announcement_sent` | `announcementId`, `channelId`, `roleIds`, `userCount`, `everyone` |
+| `settings_changed` | `section`, `fields` |
+| `access_granted` | `userId` |
+| `access_revoked` | `userId` |
