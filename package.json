@@ -9,6 +9,7 @@
     "env:firebase": "node scripts/set-firebase-env.mjs",
     "firestore:check": "node scripts/check-firestore.mjs",
     "analytics:refresh": "node scripts/run-analytics.mjs",
-    "grafana:build": "node infra/grafana/build-dashboard.mjs"
+    "grafana:build": "node infra/grafana/build-dashboard.mjs",
+    "mentor:setup": "node --env-file=.env scripts/setup-mentor-panel.mjs"
   }
 }

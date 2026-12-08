@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { ROOT } from "../../scripts/n8n.mjs";
 import { toFirestoreFields } from "../../services/common/src/firestore.js";
+import { addDays, localDate, zonedToUtc } from "../../services/common/src/time.js";
 import { createMockApi, ghIssue, ghPr, mockEnv, serve } from "../support/mock-api.mjs";
 
 const N8N = process.env.N8N_BIN ?? "D:/projects/university/itrp/lab2/node_modules/n8n/bin/n8n";
@@ -22,6 +23,7 @@ const env = {
   DISCORD_BOT_PUBLIC_KEY: publicKey.export({ format: "der", type: "spki" }).subarray(12).toString("hex"),
   MF_INTERNAL_URL: `http://localhost:${PORT}/webhook`,
   MF_ALLOW_NOW: "true",
+  MENTOR_ROLE_ID: "800",
   N8N_USER_FOLDER: DATA,
   N8N_PORT: String(PORT),
   N8N_RUNNERS_BROKER_PORT: "5697",
@@ -85,7 +87,7 @@ try {
 
   assert.deepEqual(await (await discordCall({ type: 1 })).json(), { type: 1 });
   assert.equal((await discordCall({ type: 1 }, { badSignature: true })).status, 401);
-  const notYet = await (await discordCall({ type: 3, data: { custom_id: "menu:home" } })).json();
+  const notYet = await (await discordCall({ type: 3, data: { custom_id: "cal:open" } })).json();
   assert.match(notYet.data.content, /not available yet/);
   console.log("✔ R1 router: PING, bad signature → 401, missing owner workflow → ephemeral");
 
@@ -143,6 +145,70 @@ try {
   assert.equal(mock.doc(`analytics_meetings/${OCC}`).remindersSent, 2);
   assert.ok(mock.doc("analytics_summary/current").updatedAt, "summary written");
   console.log("✔ analytics refresh: daily, meeting and summary documents from real events");
+
+  // mentor panel through the router: create a week, the scheduler reminds about it, cancel one meeting, change a setting
+  const mentor = { member: { user: { id: "800", username: "mentor" }, roles: ["800"], permissions: "0" }, guild_id: "g1" };
+  const inMenu = { message: { id: "menu", flags: 64 } };
+  const panel = async (body) => (await discordCall({ ...body, ...mentor })).json();
+  const click = (id, data = {}) => panel({ type: 3, ...inMenu, data: { custom_id: id, component_type: 2, ...data } });
+  const choose = (id, values) => click(id, { component_type: 3, values });
+  const form = (id, fields) => panel({ type: 5, ...inMenu, data: { custom_id: id, components: Object.entries(fields).map(([k, v]) => ({ type: 1, components: [{ type: 4, custom_id: k, value: v }] })) } });
+
+  const refused = await (await discordCall({ type: 2, data: { name: "mentor" }, member: { user: { id: "5", username: "s" }, roles: [] }, guild_id: "g1" })).json();
+  assert.match(refused.data.content, /No access/);
+  const home = await panel({ type: 2, data: { name: "mentor" } });
+  assert.equal(home.data.flags, 64);
+  assert.equal(home.data.embeds[0].title, "Mentor panel");
+  console.log("✔ N2 /mentor: the menu for the mentor only, others get No access");
+
+  const tz = "Europe/Kyiv", tomorrow = addDays(localDate(new Date(), tz).iso, 1);
+  const weekday = localDate(new Date(`${tomorrow}T12:00:00Z`), tz).weekday;
+  assert.equal((await click("menu:mt:type:weekly")).type, 9);
+  await form("menu:mt:details", { title: "Panel daily", zoom: "https://zoom.us/j/7", reminders: "30, 5", end: "" });
+  await choose("menu:mt:days", [weekday]);
+  await click("menu:mt:roles", { component_type: 6, values: ["900"] });
+  await form("menu:mt:whenform", { time: "12:00", people: "" });
+  const savedScreen = await click("menu:mt:save");
+  assert.match(savedScreen.data.embeds[0].title, /Meeting saved/);
+  const created = mock.docs("meetings").find((m) => m.title === "Panel daily");
+  assert.deepEqual(created.slots, [{ weekday, time: "12:00", roleIds: ["900"], userIds: [] }]);
+  assert.match((await click("menu:mt:up")).data.embeds[0].description, /Panel daily/);
+
+  const startsAt = zonedToUtc(tomorrow, "12:00", tz);
+  await post("reminders/tick", { now: new Date(+startsAt - 30 * 60000).toISOString() }, internal);
+  const panelReminder = await waitFor(() => mock.channelMessages("777").find((m) => m.embeds?.[0]?.title === "Panel daily"), "reminder for the panel meeting");
+  assert.equal(panelReminder.content, "<@&900>! Meeting starts in about 30 minutes");
+  console.log("✔ N4 weekly meeting created in the panel → the scheduler posts its reminder");
+
+  const dates = await click(`menu:mt:one:cancel:${created.id}`);
+  assert.equal(dates.data.components[0].components[0].options[0].value, tomorrow);
+  await click(`menu:mt:killone:${created.id}:${tomorrow}`);
+  assert.equal(mock.doc(`meeting_exceptions/${created.id}_${tomorrow}`).action, "cancel");
+  assert.ok(mock.channelMessages("777").some((m) => /\*\*Panel daily\*\* on .* is cancelled\.$/.test(m.content)));
+  await post("reminders/tick", { now: new Date(+startsAt - 5 * 60000).toISOString() }, internal);
+  await sleep(1000);
+  assert.equal(mock.channelMessages("777").filter((m) => m.embeds?.[0]?.title === "Panel daily").length, 1, "no 5-minute reminder after the cancel");
+  console.log("✔ N5 cancel one meeting: exception, message to participants, no more reminders");
+
+  const settingsScreen = await form("menu:set:mtsave", { reminders: "15, 5", timezone: "Europe/Kyiv" });
+  assert.match(settingsScreen.data.embeds[0].fields[2].value, /15, 5 min/);
+  assert.deepEqual(mock.doc("settings/main").meetings, { reminders: [15, 5], timezone: "Europe/Kyiv" });
+  console.log("✔ N9 settings: default reminders changed in settings/main");
+
+  for (const id of ["menu:home", "menu:mt", "menu:mt:new", "menu:tpl", "menu:ann", "menu:set", "menu:set:ch", "menu:set:pr", "menu:acc"]) {
+    const res = await click(id);
+    assert.equal(res.type, 7, id);
+    assert.doesNotMatch(res.data.embeds[0].title, /Something went wrong|Nothing to continue/, id);
+  }
+  await click("menu:tpl:seed");
+  assert.equal(mock.docs("templates").length, 4);
+  await choose("menu:acc:add", ["555"]);
+  assert.ok(mock.doc("access/555"));
+  await choose("menu:ann:chan", ["778"]);
+  await form("menu:ann:textform", { text: "Panel e2e announcement" });
+  await click("menu:ann:send");
+  assert.ok(mock.channelMessages("778").some((m) => m.content === "Panel e2e announcement"), "posted to General");
+  console.log("✔ N3, N7, N8, N10 every section opens; templates, access and an announcement are saved");
 
   console.log("\nE2E PASSED");
 } catch (e) {
