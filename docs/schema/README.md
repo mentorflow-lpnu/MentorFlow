@@ -17,7 +17,8 @@ The contracts between the parts of the project. Each collection is described by 
 | `access` | mentor panel | — | [access.md](access.md) | described |
 | `panel_drafts` | mentor panel | — (internal) | [panel_drafts.md](panel_drafts.md) | described |
 | `feedback` | feedback | analytics | `feedback.md` | not described |
-| `events` | analytics | all parts write | `events.md` | not described |
+| `events` | analytics | all parts write | [events.md](events.md) | described |
+| `analytics_*` | analytics | Grafana | [analytics.md](analytics.md) | described |
 
 ## What a collection description contains
 
@@ -30,7 +31,7 @@ The contracts between the parts of the project. Each collection is described by 
 
 ## Events written by PR review, reminders and the mentor panel
 
-Until `events` is described, these parts write documents of the form `{ type, source, at, ...data }`, where `source` is `pr-review`, `reminders` or `mentor-panel`. Every `mentor-panel` event also has `by` — the Discord ID of who did it.
+The full description is in [events.md](events.md). Documents have the form `{ type, source, at, ...data }`, where `source` is `pr-review`, `reminders` or `mentor-panel`. Every `mentor-panel` event also has `by` — the Discord ID of who did it.
 
 | `type` | Data |
 |---|---|
