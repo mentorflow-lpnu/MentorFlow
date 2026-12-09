@@ -1,7 +1,8 @@
 // End-to-end: real n8n with all workflows; Firestore, Discord and GitHub are served by the in-memory mock.
-// Run: npm run e2e   (N8N_BIN / N8N_NODE override the n8n binary and Node 24; defaults point to the local ITRP lab2 install)
+// Run: npm run e2e   (N8N_BIN / N8N_NODE override the n8n binary and Node 24; by default n8n from
+// node_modules — npm i --no-save n8n@2 — or the local ITRP lab2 install, and the Node running this script)
 import { spawn, spawnSync } from "node:child_process";
-import { readdirSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
@@ -10,11 +11,13 @@ import { toFirestoreFields } from "../../services/common/src/firestore.js";
 import { addDays, localDate, zonedToUtc } from "../../services/common/src/time.js";
 import { createMockApi, ghIssue, ghPr, mockEnv, serve } from "../support/mock-api.mjs";
 
-const N8N = process.env.N8N_BIN ?? "D:/projects/university/itrp/lab2/node_modules/n8n/bin/n8n";
-const NODE = process.env.N8N_NODE ?? "D:/tools/runtimes/nvm/v24.21.0/node.exe";
+const N8N = process.env.N8N_BIN ?? [join(ROOT, "node_modules/n8n/bin/n8n"), "D:/projects/university/itrp/lab2/node_modules/n8n/bin/n8n"].find(existsSync);
+const NODE = process.env.N8N_NODE ?? ["D:/tools/runtimes/nvm/v24.21.0/node.exe"].find(existsSync) ?? process.execPath;
+if (!N8N) throw new Error("n8n not found: npm i --no-save n8n@2, or set N8N_BIN to bin/n8n of an n8n 2.x install");
 const PORT = 5698, MOCK_PORT = 5799;
 const HOOKS = `http://localhost:${PORT}/webhook/mentorflow`;
-const DATA = join(ROOT, ".n8n-e2e");
+// MF_E2E_DATA moves n8n's SQLite out of the project, e.g. when it sits in a synced folder (OneDrive) that slows it down
+const DATA = process.env.MF_E2E_DATA ?? join(ROOT, ".n8n-e2e");
 const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
 
 const env = {
@@ -140,10 +143,12 @@ try {
   // analytics reads everything written above; the mock has no member list, so attendance uses the fallback
   const refreshed = await (await post("analytics/refresh", { now: "2026-11-24T09:00:00Z" }, internal)).status;
   assert.equal(refreshed, 200);
-  const day = await waitFor(() => mock.doc("analytics_daily/2026-11-23"), "analytics_daily");
+  // the webhook answers before the run ends; the summary is written last, so wait for it before reading the rest
+  const summary = await waitFor(() => mock.doc("analytics_summary/current"), "analytics_summary", 60000);
+  assert.ok(summary.updatedAt, "summary written");
+  const day = mock.doc("analytics_daily/2026-11-23");
   assert.deepEqual([day.meetingsHeld, day.absent], [1, 1]);
   assert.equal(mock.doc(`analytics_meetings/${OCC}`).remindersSent, 2);
-  assert.ok(mock.doc("analytics_summary/current").updatedAt, "summary written");
   console.log("✔ analytics refresh: daily, meeting and summary documents from real events");
 
   // mentor panel through the router: create a week, the scheduler reminds about it, cancel one meeting, change a setting
