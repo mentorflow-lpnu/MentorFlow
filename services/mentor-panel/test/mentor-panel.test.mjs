@@ -272,15 +272,17 @@ test("settings: channels, meetings, PR labels and feedback are written to settin
   assert.deepEqual(mock.doc("settings/main").meetings, { reminders: [15, 5] });
 
   await run(submit("menu:set:lblform", { label: "Design" }));
-  await run(pick("menu:set:lblrole:design", ["901"]));
+  const saved = await run(pick("menu:set:lblrole:design", ["901"]));
+  assert.match(saved.data.embeds[0].description, /`design` → <@&901>/, "the screen after saving shows the new label");
   await run(pick("menu:set:prdef", ["902"]));
   await run(submit("menu:set:prform", { sheet: "", hours: "24", approved: "👍", merged: "🎉", changes: "✏️" }));
   assert.deepEqual(mock.doc("settings/main").pr, {
     labelRoles: { design: "901" }, defaultRoleIds: ["902"], tasksSheetUrl: null, resendAfterHours: 24,
     emojis: { approved: "👍", merged: "🎉", changesRequested: "✏️" },
   });
-  await run(pick("menu:set:lbldel", ["design"]));
+  const removed = await run(pick("menu:set:lbldel", ["design"]));
   assert.deepEqual(mock.doc("settings/main").pr.labelRoles, {});
+  assert.doesNotMatch(removed.data.embeds[0].description, /design/);
 
   await run(submit("menu:set:fbsave", { form: "https://forms.gle/x", dashboard: "", average: "2,5", sprint: "19.12.2026" }));
   assert.deepEqual(mock.doc("settings/main").feedback, { formUrl: "https://forms.gle/x", dashboardUrl: null, negativeAverage: 2.5, sprintEndDate: "2026-12-19" });
