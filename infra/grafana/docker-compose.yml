@@ -21,7 +21,7 @@ services:
           *) export FIREBASE_SA_JSON="$$(echo "$$FIREBASE_SERVICE_ACCOUNT" | base64 -d)" ;;
         esac
         exec /run.sh
-    ports: ["3000:3000"]
+    ports: ["${GRAFANA_PORT:-3000}:3000"]
     volumes:
       - grafana-data:/var/lib/grafana
       - ./provisioning:/etc/grafana/provisioning:ro

@@ -173,10 +173,25 @@ panel("table", "Last refresh", [0, 43, 6, 3], "select updatedAt from analytics_s
   options: { showHeader: true, cellHeight: "sm" },
 });
 
+// ---------- Per week (B8): PRs, time to first review, Resends, absences ----------
+row("Per week", 46);
+panel("barchart", "PRs, Resends and absences per week", [0, 47, 14, 9],
+  "select weekStart, prPublished, prMerged, prResent, absent from analytics_weekly order by weekStart", {
+    fieldConfig: { defaults: { min: 0 }, overrides: names({ prPublished: "PRs published", prMerged: "PRs merged", prResent: "Resends", absent: "Absences at meetings" }) },
+    options: { xField: "weekStart", xTickLabelSpacing: 100, showValue: "never", groupWidth: 0.7, barWidth: 0.9, legend, tooltip },
+  });
+panel("barchart", "Time to first review per week", [14, 47, 10, 9],
+  "select weekStart, reviewWaitAvgMin, reviewWaitMaxMin from analytics_weekly order by weekStart", {
+    description: "From publishing the PR card to the first review, average and longest in the week",
+    fieldConfig: { defaults: { unit: "m", decimals: 0, min: 0 }, overrides: names({ reviewWaitAvgMin: "Average", reviewWaitMaxMin: "Longest" }) },
+    options: { xField: "weekStart", xTickLabelSpacing: 100, showValue: "never", groupWidth: 0.7, barWidth: 0.9, legend, tooltip },
+  });
+
 const dashboard = {
   uid: "mentorflow-analytics",
   title: "MentorFlow · Analytics",
-  description: "PRs, review wait, meeting attendance and student activity. Data: services/analytics, refreshed hourly.",
+  description: "PRs, review wait, Resends, meeting attendance and student activity. Data: services/analytics, refreshed hourly.",
+  links: [{ title: "Feedback", type: "link", url: "/d/mentorflow-feedback", icon: "dashboard" }],
   tags: ["mentorflow", "firestore"],
   timezone: "Europe/Kyiv",
   schemaVersion: 39,

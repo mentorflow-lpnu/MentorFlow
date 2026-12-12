@@ -1,7 +1,15 @@
 {
   "uid": "mentorflow-analytics",
   "title": "MentorFlow · Analytics",
-  "description": "PRs, review wait, meeting attendance and student activity. Data: services/analytics, refreshed hourly.",
+  "description": "PRs, review wait, Resends, meeting attendance and student activity. Data: services/analytics, refreshed hourly.",
+  "links": [
+    {
+      "title": "Feedback",
+      "type": "link",
+      "url": "/d/mentorflow-feedback",
+      "icon": "dashboard"
+    }
+  ],
   "tags": [
     "mentorflow",
     "firestore"
@@ -1419,6 +1427,190 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 19,
+      "type": "row",
+      "title": "Per week",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 20,
+      "type": "barchart",
+      "title": "PRs, Resends and absences per week",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 14,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select weekStart, prPublished, prMerged, prResent, absent from analytics_weekly order by weekStart"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prPublished"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PRs published"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prMerged"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PRs merged"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prResent"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Resends"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "absent"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Absences at meetings"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "weekStart",
+        "xTickLabelSpacing": 100,
+        "showValue": "never",
+        "groupWidth": 0.7,
+        "barWidth": 0.9,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "barchart",
+      "title": "Time to first review per week",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 47,
+        "w": 10,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select weekStart, reviewWaitAvgMin, reviewWaitMaxMin from analytics_weekly order by weekStart"
+        }
+      ],
+      "description": "From publishing the PR card to the first review, average and longest in the week",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "reviewWaitAvgMin"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "reviewWaitMaxMin"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Longest"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "weekStart",
+        "xTickLabelSpacing": 100,
+        "showValue": "never",
+        "groupWidth": 0.7,
+        "barWidth": 0.9,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       }
     }
   ]

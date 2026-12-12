@@ -1,8 +1,13 @@
 // Auth: FIRESTORE_TOKEN for the emulator, otherwise a service account from FIREBASE_SERVICE_ACCOUNT (JSON or base64).
 import crypto from "node:crypto";
 
+// A number always stored as a Firestore double, even when it is whole: Grafana's Firestore plugin
+// needs one type per column, so averages like 4 and 3.5 must not mix integer and double.
+export const asDouble = (n) => ({ $double: Number(n) });
+
 export function toFirestoreValue(v) {
   if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === "object" && "$double" in v) return { doubleValue: v.$double };
   if (v instanceof Date) return { timestampValue: v.toISOString() };
   if (typeof v === "boolean") return { booleanValue: v };
   if (typeof v === "number")

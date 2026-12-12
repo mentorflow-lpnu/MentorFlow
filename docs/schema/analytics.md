@@ -2,13 +2,13 @@
 
 ← [Schemas](README.md) · code: `services/analytics/` · dashboard: [guides/grafana.md](../guides/grafana.md)
 
-Pre-aggregated numbers for the Grafana dashboard. The `mfAnalyticsRefresh` workflow recomputes them every hour from `events`, `meeting_occurrences`, `absences` and `pr_cards`. Nobody else writes these collections; they can be deleted at any time and are rebuilt on the next run.
+Pre-aggregated numbers for the Grafana dashboards. The `mfAnalyticsRefresh` workflow recomputes them every hour from `events`, `meeting_occurrences`, `absences` and `pr_cards`, and the [feedback collections](#feedback) from `feedback`. Nobody else writes these collections; they can be deleted at any time and are rebuilt on the next run.
 
 **Why pre-aggregate:** Grafana reads Firestore through the FireQL plugin, which has no `GROUP BY`, `COUNT` or time macros. n8n computes the numbers, Grafana only plots them.
 
 **Rules for every collection** (the plugin builds typed columns and fails otherwise):
 - every document of a collection has the same fields;
-- numbers are integers (minutes, percent 0–100, counts), never `null`;
+- numbers are integers (minutes, percent 0–100, counts), never `null`; the feedback averages are always stored as doubles, even when whole (4.0), because the plugin fails on a column that mixes the two;
 - days and weeks are counted in `settings.meetings.timezone` (Europe/Kyiv).
 
 **Writes:** a document is rewritten only when its content changed, and documents that are no longer produced (older than the window, a PR that left the queue) are deleted.
@@ -99,6 +99,20 @@ PR cards waiting for a review right now.
 | `waitingHours` | integer | hours since `publishedAt` |
 | `resendCount` | integer | |
 | `overdue` | boolean | Resend is available |
+
+## Feedback
+
+For the **MentorFlow · Feedback** dashboard. Built from every document in [`feedback`](feedback.md) that has all seven ratings (code: `services/analytics/src/feedback-aggregate.js`). Averages are 1–5 with two decimals; NPS is % of 9–10 minus % of 0–6 among the people who answered it (−100…100).
+
+| Collection | One document per | Fields |
+|---|---|---|
+| `analytics_feedback_summary/current` | — | `responses`, `anonymousPct`, `average`, `nps`, `npsAnswers`, `negative`, `difficultyEasy`, `difficultyOk`, `difficultyHard`, `lastResponseAt`, `updatedAt` |
+| `analytics_feedback_criteria/<key>` | criterion (`processes` … `overall`) | `position` (form order), `criterion` (label), `average`, `n1`…`n5` (how many gave 1…5) |
+| `analytics_feedback_sprints/<sprint>` | sprint (its end date) | `sprint`, `day` (timestamp of the end date, for the trend), `responses`, `average`, `nps`, `negative`, the seven criterion averages |
+| `analytics_feedback_roles/<role>` | role | `role`, `responses`, `average`, the seven criterion averages |
+| `analytics_feedback_negative/<feedbackId>` | negative response, newest 50 | `submittedAt`, `sprint`, `role`, `name` ("anonymous" when empty), `average`, `reasons`, `improveProject`, `improveProcesses`, `comment` |
+| `analytics_feedback_answers/<feedbackId>` | response with any open answer, newest 50 | `submittedAt`, `sprint`, `role`, `name`, `liked`, `improveProject`, `improveProcesses`, `ideas`, `comment` |
+| `analytics_feedback_contacts/<feedbackId>` | response that agreed to be contacted, newest 50 | `submittedAt`, `name`, `role`, `consent`, `contact` |
 
 **Written by:** analytics (`mfAnalyticsRefresh`). **Read by:** Grafana.
 

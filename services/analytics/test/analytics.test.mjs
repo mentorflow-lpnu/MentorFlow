@@ -161,5 +161,5 @@ test("end to end: real PR review and reminder events → analytics documents", a
 
   // a second run with no new data writes nothing but the summary
   const again = await runAnalytics(ctx("2026-11-24T09:00:00Z"));
-  assert.deepEqual(Object.values(again.report).map((r) => r.written), [0, 0, 0, 0, 0]);
+  assert.deepEqual(Object.entries(again.report).filter(([, r]) => r.written).map(([k]) => k), [], "a second run rewrites nothing");
 });
