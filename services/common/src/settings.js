@@ -16,8 +16,11 @@ export function defaultSettings(env = {}) {
     channels: {
       prReview: env.PR_REVIEW_CHANNEL_ID || null,
       meetings: env.MEETINGS_CHANNEL_ID || null,
+      general: env.GENERAL_CHANNEL_ID || null,
+      mentorPanel: env.MENTOR_PANEL_CHANNEL_ID || null,
     },
     pr: {
+      tasksSheetUrl: null,
       labelRoles: labelRolesFromEnv(env),
       defaultRoleIds: env.DEFAULT_PR_ROLE_ID ? [env.DEFAULT_PR_ROLE_ID] : [],
       resendAfterHours: 12,
@@ -26,6 +29,12 @@ export function defaultSettings(env = {}) {
     meetings: {
       reminders: [30, 5],
       timezone: "Europe/Kyiv",
+    },
+    feedback: {
+      formUrl: null,
+      dashboardUrl: null,
+      negativeAverage: 2,
+      sprintEndDate: null,
     },
   };
 }

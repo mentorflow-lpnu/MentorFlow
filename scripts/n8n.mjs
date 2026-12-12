@@ -27,7 +27,8 @@ export function bundle(...entries) {
   const names = new Map();
   const parts = ['const crypto = require("crypto");'];
   for (const file of order) {
-    const src = readFileSync(file, "utf8");
+    // LF everywhere: a Windows checkout (core.autocrlf) builds the same workflows as any other
+    const src = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
     for (const m of src.matchAll(TOP_DECL)) {
       if (names.has(m[1])) throw new Error(`duplicate top-level name "${m[1]}" in ${relative(ROOT, file)} and ${names.get(m[1])}`);
       names.set(m[1], relative(ROOT, file));

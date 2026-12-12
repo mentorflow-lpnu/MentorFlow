@@ -11,7 +11,7 @@ Task size: **S** — up to a day, **M** — 2–3 days, **L** — a week. Status
 | Developer | Part | Done |
 |---|---|---|
 | Developer 1 — Roman | Discord router, PR review, meeting reminders | 11 / 13 |
-| Developer 2 — Nastia | mentor panel | 0 / 11 |
+| Developer 2 — Nastia | mentor panel | 11 / 11 |
 | Developer 3 — Bohdan | feedback, analytics, calendar export, infrastructure | 0 / 10 |
 
 ## Developer 1 — Roman
@@ -42,19 +42,19 @@ R1–R11 are verified by unit tests and an end-to-end run on a real n8n with moc
 
 | ID | Task | Size | Status |
 |---|---|---|---|
-| N1 | `meetings`, `meeting_exceptions`, `templates`, `announcements`, `settings`, `access` schemas | M | ⬜ |
-| N2 | `/mentor`, pinned panel, access check | S | ⬜ |
-| N3 | Menu skeleton and navigation | M | ⬜ |
-| N4 | Meetings: creating all three types | L | ⬜ |
-| N5 | Meetings: Upcoming, Edit, Cancel | M | ⬜ |
-| N6 | Picking participants | M | ⬜ |
-| N7 | Templates | M | ⬜ |
-| N8 | Announcement | M | ⬜ |
-| N9 | Settings | M | ⬜ |
-| N10 | Access | S | ⬜ |
-| N11 | Tests and documentation | M | ⬜ |
+| N1 | `meetings`, `meeting_exceptions`, `templates`, `announcements`, `settings`, `access` schemas | M | ✅ |
+| N2 | `/mentor`, pinned panel, access check | S | ✅ |
+| N3 | Menu skeleton and navigation | M | ✅ |
+| N4 | Meetings: creating all three types | L | ✅ |
+| N5 | Meetings: Upcoming, Edit, Cancel | M | ✅ |
+| N6 | Picking participants | M | ✅ |
+| N7 | Templates | M | ✅ |
+| N8 | Announcement | M | ✅ |
+| N9 | Settings | M | ✅ |
+| N10 | Access | S | ✅ |
+| N11 | Tests and documentation | M | ✅ |
 
-Drafts of `meetings`, `meeting_exceptions` and `settings` already exist in [schema/](../schema/README.md) and are waiting for N1 approval.
+N1–N11 are verified by unit tests and an end-to-end run on a real n8n with mocked Discord and Firestore. A live check in Discord is pending, together with R12–R13.
 
 ## Developer 3 — Bohdan
 
@@ -89,8 +89,8 @@ The owner describes the schema or format in [`docs/schema/`](../schema/README.md
 
 | Contract | Owner | Used by | Due | Status |
 |---|---|---|---|---|
-| `meetings`, `meeting_exceptions` schemas | Nastia | Roman (reminders), Bohdan (calendar) | end of week 1 | draft |
-| `settings` schema | Nastia | Roman (channels, label → role), Bohdan (thresholds, form) | end of week 1 | draft |
+| `meetings`, `meeting_exceptions` schemas | Nastia | Roman (reminders), Bohdan (calendar) | end of week 1 | ✅ |
+| `settings` schema | Nastia | Roman (channels, label → role), Bohdan (thresholds, form) | end of week 1 | ✅ |
 | `pr_cards`, `absences` schemas | Roman | Bohdan (dashboard) | end of week 1 | ✅ |
 | `events` schema | Bohdan | everyone writes their events | end of week 1 | ⬜ |
 | Discord prefixes and entry point | Roman | Nastia (`menu:`), Bohdan (`cal:`, `fb:`) | end of week 1 | ✅ |

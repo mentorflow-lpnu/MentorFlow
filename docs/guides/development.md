@@ -10,6 +10,8 @@ services/
   discord-router/  the Discord interactions entry point
   pr-review/       PR review (+ apps-script/ for the tasks sheet)
   reminders/       meeting reminders
+  analytics/       hourly aggregation of events into analytics_* for Grafana
+  mentor-panel/    the /mentor menu: meetings, templates, announcements, settings, access
   <service>/
     src/           logic (ES modules, no external dependencies)
     test/          unit tests (node:test)
@@ -20,7 +22,7 @@ test/e2e/          end-to-end test on a real n8n
 workflows/         built workflows for import into n8n (generated, don't edit by hand)
 ```
 
-A new part (for example, the mentor panel) is added as another `services/<name>/` folder with its own `workflows.mjs`; the build picks it up automatically.
+A new part is added as another `services/<name>/` folder with its own `workflows.mjs`; the build picks it up automatically.
 
 ## How workflows are built
 
@@ -39,6 +41,9 @@ A new part (for example, the mentor panel) is added as another `services/<name>/
 | `npm start [-- --tunnel]` | local n8n with `.env` and all workflows; see [local-run.md](local-run.md) |
 | `npm run test:meeting` | a test meeting in Firestore for checking reminders |
 | `npm run env:firebase -- <key.json>` | writes `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT` (base64) into `.env` |
+| `npm run firestore:check` | read-only check that the key works; document count per collection |
+| `npm run grafana:build` | builds `infra/grafana/dashboards/mentorflow-analytics.json` |
+| `npm run mentor:setup [-- --panel <channelId>]` | registers `/mentor`; with `--panel` also posts and pins "Open panel" ([guide](mentor-panel.md)) |
 
 `npm run e2e` needs n8n 2.x and Node 24. Their paths are set with `N8N_BIN` and `N8N_NODE`.
 
@@ -50,6 +55,9 @@ Copy `.env.example` to `.env`. What each part needs:
 |---|---|
 | `DISCORD_BOT_TOKEN`, `DISCORD_BOT_ID` | posting and editing messages, editing deferred replies |
 | `DISCORD_BOT_PUBLIC_KEY` | the router's signature check |
+| `DISCORD_GUILD_ID` | `npm run mentor:setup`: the server to register `/mentor` on |
+| `MENTOR_ROLE_ID`, `USER_ID` | mentor panel access (plus server administrators and `access`) |
+| `GENERAL_CHANNEL_ID`, `MENTOR_PANEL_CHANNEL_ID` | defaults for General and mentor-panel until Settings sets them |
 | `PR_REVIEW_CHANNEL_ID`, `MEETINGS_CHANNEL_ID` | where cards go, until `settings/main` sets them |
 | `DEVELOPER_ROLE_ID`, `DEVOPS_ROLE_ID`, `STUDENT_QA_ID`, `STUDENT_QC_ID` | default label → role map for PR cards |
 | `DEFAULT_PR_ROLE_ID` | the role mentioned when no label matches |
@@ -60,7 +68,7 @@ Copy `.env.example` to `.env`. What each part needs:
 | `NGROK_DOMAIN` | the static ngrok domain for `npm start -- --tunnel` |
 | `FIRESTORE_URL`, `FIRESTORE_TOKEN` | the Firestore emulator only (`http://localhost:8080/v1`, `owner`); empty for the cloud |
 
-`USER_ID`, `MENTOR_ROLE_ID`, `EVERYONE_ID` and `STUDENTS_ID` are not read by the current code; they are reserved for the mentor panel.
+`EVERYONE_ID` and `STUDENTS_ID` are not read by the current code.
 
 ### Firebase key
 
@@ -89,6 +97,8 @@ n8n doesn't read `.env` by itself: the variables must be in the environment of t
 | `mfPrInteractions` | the Resend button | Webhook `mentorflow/internal/pr` |
 | `mfReminderTick` | reminders 30 and 5 min before, meeting start | every minute (+ Webhook `mentorflow/reminders/tick` for tests) |
 | `mfReminderInteractions` | "I can't attend today", the status form, OK | Webhook `mentorflow/internal/mt` |
+| `mfAnalyticsRefresh` | `analytics_*` collections for Grafana | every hour (+ Webhook `mentorflow/analytics/refresh` for tests) |
+| `mfMentorPanel` | `/mentor` and every `menu:` button, select and form | Webhook `mentorflow/internal/menu` |
 
 The test webhooks require the `X-MentorFlow-Secret` header; a custom `now` is accepted only with `MF_ALLOW_NOW=true`.
 

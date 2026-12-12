@@ -48,6 +48,9 @@ export function createMockApi() {
     issues: new Map(), // "owner/repo#n" → issue (GraphQL shape)
     prs: new Map(), // "owner/repo#n" → PR (GraphQL shape)
     originalResponses: [],
+    roles: [], // guild roles: { id, name }
+    members: [], // guild members: { user: { id, username, global_name }, nick }
+    pins: [],
     seq: 1000,
   };
   const nextId = () => String(++state.seq);
@@ -112,6 +115,12 @@ export function createMockApi() {
       const emoji = decodeURIComponent(m[3]);
       msg.reactions = msg.reactions.filter((e) => e !== emoji);
       if (method === "PUT") msg.reactions.push(emoji);
+      return { statusCode: 204, body: "" };
+    }
+    if (/^\/guilds\/\w+\/roles$/.test(path) && method === "GET") return { statusCode: 200, body: state.roles };
+    if (/^\/guilds\/\w+\/members$/.test(path) && method === "GET") return { statusCode: 200, body: state.members };
+    if ((m = /^\/channels\/(\w+)\/pins\/(\w+)$/.exec(path)) && method === "PUT") {
+      state.pins.push({ channelId: m[1], messageId: m[2] });
       return { statusCode: 204, body: "" };
     }
     if ((m = /^\/webhooks\/(\w+)\/([\w.-]+)\/messages\/@original$/.exec(path)) && method === "PATCH") {

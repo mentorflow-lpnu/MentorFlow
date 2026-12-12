@@ -2,12 +2,12 @@
 
 ← [Schemas](README.md) · [feature 4](../features/04-mentor-panel.md)
 
-> [!WARNING]
-> **Draft, awaiting approval by the mentor panel owner.** The reminder scheduler already reads this schema.
+> [!NOTE]
+> **Approved** (mentor panel, 2026-12-04). Read by the reminder scheduler and calendar export.
 
 Cancelling or moving one meeting of a series. Changing the whole series is a change to the `meetings` document, not an exception.
 
-**Document ID:** any; `<meetingId>_<date>` is recommended.
+**Document ID:** `<meetingId>_<date>` — the panel always uses it, so a second change of the same day replaces the first.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -16,7 +16,8 @@ Cancelling or moving one meeting of a series. Changing the whole series is a cha
 | `action` | string | yes | `cancel` or `move` |
 | `newDate` | string `YYYY-MM-DD` | no | for `move`: the new date (the same date if empty) |
 | `newTime` | string `HH:MM` | no | for `move`: the new time |
-| `zoomUrl` | string | no | for `move`: a different link for this meeting |
+| `zoomUrl` | string | no | for `move`: a different link for this meeting (written only when it differs) |
+| `updatedAt`, `updatedBy` | string | no | ISO time and Discord ID (panel) |
 
 An exception applies to every slot of the series on that day.
 

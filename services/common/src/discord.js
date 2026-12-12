@@ -65,6 +65,10 @@ export function createDiscord(ctx) {
       call("PUT", `/channels/${channelId}/messages/${messageId}/reactions/${emojiPath(emoji)}/@me`),
     removeOwnReaction: (channelId, messageId, emoji) =>
       call("DELETE", `/channels/${channelId}/messages/${messageId}/reactions/${emojiPath(emoji)}/@me`),
+    pinMessage: (channelId, messageId) => call("PUT", `/channels/${channelId}/pins/${messageId}`),
+    listRoles: (guildId) => call("GET", `/guilds/${guildId}/roles`),
+    // needs the Server Members Intent; enough for a team-sized server
+    listMembers: (guildId) => call("GET", `/guilds/${guildId}/members?limit=1000`),
     editOriginalResponse: (interactionToken, patch) =>
       call("PATCH", `/webhooks/${env.DISCORD_BOT_ID}/${interactionToken}/messages/@original`, patch, { auth: false }),
   };

@@ -2,8 +2,8 @@
 
 ← [Schemas](README.md) · [feature 4](../features/04-mentor-panel.md), [feature 2](../features/02-meeting-reminders.md)
 
-> [!WARNING]
-> **Draft, awaiting approval by the mentor panel owner.** The reminder scheduler (`services/reminders/src/schedule.js`) is already built on this schema and must be adjusted if it changes.
+> [!NOTE]
+> **Approved** (mentor panel, 2026-12-04). The reminder scheduler (`services/reminders/src/schedule.js`) and calendar export read it.
 
 A meeting or a meeting series that the mentor creates in the menu. One series is one document.
 
@@ -23,6 +23,11 @@ A meeting or a meeting series that the mentor creates in the menu. One series is
 | `startDate`, `endDate` | string `YYYY-MM-DD` | no | series bounds; `startDate` is required for `interval`, weeks are counted from it |
 | `everyWeeks` | integer | for `interval` | N in "every N weeks" |
 | `templateId` | string | no | the template it was created from |
+| `createdAt`, `createdBy` | string | no | ISO time and Discord ID of the creator (panel) |
+| `updatedAt`, `updatedBy` | string | no | last change of the whole series (panel) |
+| `cancelledAt`, `cancelledBy` | string | no | set together with `active: false` when the series is cancelled |
+
+Optional fields the panel leaves empty are stored as `null`; readers treat `null` like a missing field. A `weekly` series created in the panel gets `startDate` = the day it was created. `timezone` is not written by the panel (the `settings` time zone applies).
 
 **`slots`** element:
 
@@ -47,6 +52,6 @@ For `weekly` each day has its own slot with its own time and participants, for e
 }
 ```
 
-**Written by:** mentor panel. **Read by:** reminders, calendar export.
+**Written by:** mentor panel. **Read by:** reminders, calendar export. Cancelling a series sets `active: false`; documents are not deleted.
 
 **Queries:** `active == true`.

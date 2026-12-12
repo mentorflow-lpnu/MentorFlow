@@ -7,7 +7,7 @@
 
 ## Access and entry
 
-**Access.** The mentor (`mentor` role) and the people the mentor granted access in **Access**. The bot checks access on every action. Others get "No access" in a message only they see.
+**Access.** The mentor (`mentor` role), server administrators and the people the mentor granted access in **Access**. The bot checks access on every action. Others get "No access" in a message only they see.
 
 **Two entry points:**
 - the `/mentor` slash command in any channel; only the caller sees the menu (an ephemeral message);
@@ -66,18 +66,18 @@ In Telegram a bot has its own chat with a menu. In Discord a bot lives on a serv
 
 **Management:**
 - Upcoming — meetings in the next 7 days;
-- Edit — one meeting (move it, change the link) or the whole series;
-- Cancel — one meeting (a holiday, illness) or the whole series. On cancel the bot posts "Today's meeting is cancelled" to Meetings.
+- Edit — one meeting (move it, change the link) or the whole series. When one meeting is moved, the bot tells its participants in Meetings;
+- Cancel — one meeting (a holiday, illness) or the whole series. On cancel the bot posts "Today's meeting is cancelled" (or "… on Wed 9 Dec is cancelled") to Meetings, mentioning the participants.
 
 **Example: Weekly**
-1. `/mentor` → **Meetings** → **New** → **Weekly**.
-2. Modal: title, description, Zoom link, template.
+1. `/mentor` → **Meetings** → **New** → optionally a template → **Weekly**.
+2. Modal: title, description, Zoom link, reminders, series end date (filled from the template).
 3. Weekday select: Mon–Fri (several allowed).
 4. For each day:
-   - modal: time;
    - selects: roles and people;
+   - modal: time and, optionally, participants typed as text;
    - a "Same as previous day" button.
-5. Week summary → **Save**. The meeting appears in **Upcoming**, and the bot reminds about it as in [feature 2](02-meeting-reminders.md).
+5. Week summary with the reminder channel → **Save**. The meeting appears in **Upcoming**, and the bot reminds about it as in [feature 2](02-meeting-reminders.md).
 
 > [!NOTE]
 > A Discord modal has at most 5 fields, so a week is configured step by step, day by day.
@@ -136,13 +136,15 @@ The Calendar export button in the menu sends an action with the `cal:` prefix.
 
 | Component | What it does |
 |---|---|
-| `/mentor` registration | a script that registers the slash command |
-| pinned panel | a message with an "Open panel" button in `mentor-panel` |
+| `/mentor` registration | `npm run mentor:setup` (`scripts/setup-mentor-panel.mjs`) |
+| pinned panel | a message with an "Open panel" button in `mentor-panel`: `npm run mentor:setup -- --panel <channelId>` |
 | n8n: menu | screens, navigation, access check |
 | n8n: meeting wizards | create, edit, cancel for all three types |
 | n8n: Templates, Announcement, Settings, Access | the corresponding screens |
 | n8n: calendar | the role picker + a webhook serving `.ics` |
-| Firestore | `meetings`, `meeting_exceptions`, `templates`, `announcements`, `settings`, `access` |
+| Firestore | `meetings`, `meeting_exceptions`, `templates`, `announcements`, `settings`, `access`; `panel_drafts` for unfinished wizards |
+
+The mentor's guide to every screen: [guides/mentor-panel.md](../guides/mentor-panel.md).
 
 ## Not in the first version
 

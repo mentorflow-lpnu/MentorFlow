@@ -1,0 +1,11 @@
+apiVersion: 1
+datasources:
+  - name: MentorFlow Firestore
+    uid: mentorflow-firestore
+    type: pgollangi-firestore-datasource
+    isDefault: true
+    editable: false
+    jsonData:
+      projectId: ${FIREBASE_PROJECT_ID}
+    secureJsonData:
+      serviceAccount: ${FIREBASE_SA_JSON}
