@@ -67,6 +67,7 @@ export function createDiscord(ctx) {
       call("DELETE", `/channels/${channelId}/messages/${messageId}/reactions/${emojiPath(emoji)}/@me`),
     pinMessage: (channelId, messageId) => call("PUT", `/channels/${channelId}/pins/${messageId}`),
     listRoles: (guildId) => call("GET", `/guilds/${guildId}/roles`),
+    getUser: (userId) => call("GET", `/users/${userId}`),
     // needs the Server Members Intent; enough for a team-sized server
     listMembers: (guildId) => call("GET", `/guilds/${guildId}/members?limit=1000`),
     editOriginalResponse: (interactionToken, patch) =>

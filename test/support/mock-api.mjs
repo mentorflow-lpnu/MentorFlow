@@ -118,6 +118,10 @@ export function createMockApi() {
       return { statusCode: 204, body: "" };
     }
     if (/^\/guilds\/\w+\/roles$/.test(path) && method === "GET") return { statusCode: 200, body: state.roles };
+    if ((m = /^\/users\/(\w+)$/.exec(path)) && method === "GET") {
+      const user = state.members.find((x) => x.user.id === m[1])?.user;
+      return user ? { statusCode: 200, body: user } : { statusCode: 404, body: { message: "Unknown User" } };
+    }
     if (/^\/guilds\/\w+\/members$/.test(path) && method === "GET") return { statusCode: 200, body: state.members };
     if ((m = /^\/channels\/(\w+)\/pins\/(\w+)$/.exec(path)) && method === "PUT") {
       state.pins.push({ channelId: m[1], messageId: m[2] });

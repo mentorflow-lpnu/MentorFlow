@@ -23,6 +23,7 @@ const env = {
   DISCORD_BOT_PUBLIC_KEY: publicKey.export({ format: "der", type: "spki" }).subarray(12).toString("hex"),
   MF_INTERNAL_URL: `http://localhost:${PORT}/webhook`,
   MF_ALLOW_NOW: "true",
+  MF_PUBLIC_URL: `http://localhost:${PORT}`,
   MENTOR_ROLE_ID: "800",
   N8N_USER_FOLDER: DATA,
   N8N_PORT: String(PORT),
@@ -83,11 +84,11 @@ n8n.stderr.on("data", (d) => (n8nOut += d));
 
 let failed = false;
 try {
-  await waitFor(() => discordCall({ type: 1 }).then((r) => r.status === 200, () => false), "n8n webhooks", 120000);
+  await waitFor(() => discordCall({ type: 1 }).then((r) => r.text()).then((t) => t === '{"type":1}', () => false), "n8n webhooks", 120000);
 
   assert.deepEqual(await (await discordCall({ type: 1 })).json(), { type: 1 });
   assert.equal((await discordCall({ type: 1 }, { badSignature: true })).status, 401);
-  const notYet = await (await discordCall({ type: 3, data: { custom_id: "cal:open" } })).json();
+  const notYet = await (await discordCall({ type: 3, data: { custom_id: "fb:open" } })).json();
   assert.match(notYet.data.content, /not available yet/);
   console.log("✔ R1 router: PING, bad signature → 401, missing owner workflow → ephemeral");
 
@@ -237,6 +238,21 @@ try {
   assert.equal(formMsg.components[0].components[0].url, "https://forms.gle/x?entry.1=2026-12-19");
   assert.equal(mock.doc("feedback_mailings/2026-12-19").by, "schedule");
   console.log("✔ B6 the form link with the sprint is posted to General on the sprint end date");
+
+  // calendar export: the role picker in the menu gives a link; the link serves the role's .ics
+  assert.equal((await click("cal:open")).data.embeds[0].title, "🗓 Calendar export");
+  const calScreen = await click("cal:role", { component_type: 6, values: ["900"], resolved: { roles: { 900: { id: "900", name: "developers" } } } });
+  const calUrl = /```\n(\S+)\n```/.exec(calScreen.data.embeds[0].description)[1];
+  assert.match(calUrl, /^http:\/\/localhost:\d+\/webhook\/mentorflow\/calendar\?id=900&key=/);
+  const ics = await fetch(calUrl);
+  assert.equal(ics.status, 200);
+  assert.match(ics.headers.get("content-type"), /^text\/calendar/);
+  assert.match(ics.headers.get("content-disposition"), /attachment; filename="mentorflow-developers\.ics"/);
+  const icsText = await ics.text();
+  assert.match(icsText, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(icsText, /SUMMARY:Daily\r\n/, "the weekly Daily of role 900");
+  assert.equal((await fetch(calUrl.replace(/key=[^&]+/, "key=wrong"))).status, 403);
+  console.log("✔ B9 calendar export: role link from the menu, .ics with the role's meetings, wrong key → 403");
 
   console.log("\nE2E PASSED");
 } catch (e) {
