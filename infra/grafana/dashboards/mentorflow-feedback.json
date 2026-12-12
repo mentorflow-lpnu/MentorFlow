@@ -1,0 +1,3349 @@
+{
+  "uid": "mentorflow-feedback",
+  "title": "MentorFlow · Feedback",
+  "description": "Sprint feedback from the Google Form: ratings, NPS, difficulty, trend, negative responses, open answers, contacts. Data: services/analytics, refreshed hourly.",
+  "tags": [
+    "mentorflow",
+    "firestore",
+    "feedback"
+  ],
+  "timezone": "Europe/Kyiv",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "15m",
+  "time": {
+    "from": "now-90d",
+    "to": "now+14d"
+  },
+  "templating": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Analytics",
+      "type": "link",
+      "url": "/d/mentorflow-analytics",
+      "icon": "dashboard"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Summary",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Responses",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select responses from analytics_feedback_summary"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^responses$/",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Anonymous",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select anonymousPct from analytics_feedback_summary"
+        }
+      ],
+      "description": "Responses without a name and a contact",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^anonymousPct$/",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Average rating",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select average from analytics_feedback_summary"
+        }
+      ],
+      "description": "Average of the seven 1–5 ratings over every response",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2,
+          "min": 1,
+          "max": 5,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 2.5
+              },
+              {
+                "color": "yellow",
+                "value": 3.5
+              },
+              {
+                "color": "green",
+                "value": 4.2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^average$/",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "NPS",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select nps from analytics_feedback_summary"
+        }
+      ],
+      "description": "Would you recommend such a project: % of 9–10 minus % of 0–6 (−100…100)",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": -100,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 30
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^nps$/",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Negative",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select negative from analytics_feedback_summary"
+        }
+      ],
+      "description": "Very negative responses (a card went to mentor-panel)",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^negative$/",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 7,
+      "type": "piechart",
+      "title": "Task difficulty",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select difficultyEasy, difficultyOk, difficultyHard from analytics_feedback_summary"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "difficultyEasy"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "too easy"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`difficultyEasy`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "too easy"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "difficultyOk"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "just right"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`difficultyOk`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "just right"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "difficultyHard"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "too hard"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`difficultyHard`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "too hard"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "difficultyEasy"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "difficultyOk"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "difficultyHard"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Last response · refreshed",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 20,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select lastResponseAt, updatedAt, npsAnswers from analytics_feedback_summary"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "lastResponseAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Last response"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`lastResponseAt`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Last response"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "updatedAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Analytics refreshed at"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`updatedAt`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Analytics refreshed at"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "npsAnswers"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Answered the NPS question"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`npsAnswers`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Answered the NPS question"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "row",
+      "title": "By criterion",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 10,
+      "type": "barchart",
+      "title": "Average per criterion",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 10,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select criterion, average from analytics_feedback_criteria order by position"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 5,
+          "decimals": 2,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 2.5
+              },
+              {
+                "color": "yellow",
+                "value": 3.5
+              },
+              {
+                "color": "green",
+                "value": 4.2
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "average"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`average`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "xField": "criterion",
+        "showValue": "always",
+        "legend": {
+          "showLegend": false
+        },
+        "colorByField": "average"
+      }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Ratings 1–5 per criterion",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 10,
+        "w": 14,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select criterion, n1, n2, n3, n4, n5, average, position from analytics_feedback_criteria order by position"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "criterion"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Criterion"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`criterion`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Criterion"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "1"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`n1`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "1"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "2"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`n2`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "2"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n3"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "3"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`n3`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "3"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n4"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "4"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`n4`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "4"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n5"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "5"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`n5`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "5"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "average"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`average`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "average"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "position"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n1"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "n2"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "row",
+      "title": "Trend by sprint and by role",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Average rating and NPS by sprint",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select day, average, nps from analytics_feedback_sprints order by day"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "pointSize": 8,
+            "showPoints": "always",
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "average"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average rating"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`average`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average rating"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nps"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "NPS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`nps`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "NPS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "average"
+            },
+            "properties": [
+              {
+                "id": "min",
+                "value": 1
+              },
+              {
+                "id": "max",
+                "value": 5
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nps"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "min",
+                "value": -100
+              },
+              {
+                "id": "max",
+                "value": 100
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Sprints",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select sprint, responses, average, nps, negative, processes, architecture, taskInterest, growth, team, mentor, overall from analytics_feedback_sprints order by day desc"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sprint"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sprint (end)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`sprint`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sprint (end)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "responses"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Responses"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`responses`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Responses"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "average"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`average`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nps"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "NPS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`nps`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "NPS"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "negative"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Negative"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`negative`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Negative"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "processes"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Processes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`processes`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Processes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "architecture"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Architecture"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`architecture`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Architecture"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "taskInterest"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Task interest"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`taskInterest`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Task interest"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "growth"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Growth"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`growth`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Growth"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "team"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Team"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`team`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Team"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mentor"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Mentor"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`mentor`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Mentor"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "overall"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Project overall"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`overall`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Project overall"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "average"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "processes"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "architecture"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "taskInterest"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "growth"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "team"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mentor"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "overall"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "By role",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select role, responses, average, processes, architecture, taskInterest, growth, team, mentor, overall from analytics_feedback_roles order by role"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "role"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Role"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`role`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Role"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "responses"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Responses"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`responses`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Responses"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "average"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`average`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "processes"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Processes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`processes`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Processes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "architecture"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Architecture"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`architecture`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Architecture"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "taskInterest"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Task interest"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`taskInterest`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Task interest"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "growth"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Growth"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`growth`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Growth"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "team"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Team"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`team`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Team"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mentor"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Mentor"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`mentor`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Mentor"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "overall"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Project overall"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`overall`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Project overall"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "average"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "processes"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "architecture"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "taskInterest"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "growth"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "team"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mentor"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "overall"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "row",
+      "title": "Responses",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 17,
+      "type": "table",
+      "title": "Negative feedback",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select submittedAt, sprint, role, name, average, reasons, improveProject, improveProcesses, comment from analytics_feedback_negative order by submittedAt desc"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "submittedAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Submitted"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`submittedAt`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Submitted"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sprint"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sprint"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`sprint`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sprint"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "role"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Role"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`role`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Role"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "name"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "From"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`name`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "From"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "average"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`average`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "reasons"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Why negative"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`reasons`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Why negative"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "improveProject"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Improve in the project"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`improveProject`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Improve in the project"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "improveProcesses"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Improve in the processes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`improveProcesses`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Improve in the processes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "comment"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Comment"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`comment`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Comment"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "average"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2.5
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 3.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 4.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "submittedAt"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sprint"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "role"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "average"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "table",
+      "title": "What to improve: latest open answers",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select submittedAt, sprint, role, improveProject, improveProcesses, ideas, liked, comment from analytics_feedback_answers order by submittedAt desc"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "submittedAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Submitted"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`submittedAt`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Submitted"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sprint"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sprint"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`sprint`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sprint"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "role"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Role"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`role`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Role"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "improveProject"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Improve in the project"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`improveProject`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Improve in the project"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "improveProcesses"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Improve in the processes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`improveProcesses`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Improve in the processes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ideas"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Ideas"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`ideas`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Ideas"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "liked"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Liked most"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`liked`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Liked most"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "comment"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Comment"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`comment`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Comment"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "submittedAt"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sprint"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "role"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "table",
+      "title": "Contacts: agreed to be contacted",
+      "datasource": {
+        "type": "pgollangi-firestore-datasource",
+        "uid": "mentorflow-firestore"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "pgollangi-firestore-datasource",
+            "uid": "mentorflow-firestore"
+          },
+          "query": "select submittedAt, name, role, consent, contact from analytics_feedback_contacts order by submittedAt desc"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "submittedAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Submitted"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`submittedAt`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Submitted"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "name"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Name"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`name`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Name"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "role"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Role"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`role`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Role"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "consent"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Agreed to"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`consent`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Agreed to"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "contact"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Contact"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "`contact`"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Contact"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "consent"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "discuss": {
+                        "text": "discuss the feedback"
+                      },
+                      "offers": {
+                        "text": "offers"
+                      },
+                      "both": {
+                        "text": "both"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    }
+  ]
+}

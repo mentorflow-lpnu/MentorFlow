@@ -1,7 +1,8 @@
-import { createFirestore } from "../../common/src/firestore.js";
+import { asDouble, createFirestore } from "../../common/src/firestore.js";
 import { loadSettings } from "../../common/src/settings.js";
 import { addDays, localDate, zonedToUtc } from "../../common/src/time.js";
 import { aggregate, knownNames, LOOKBACK_BUFFER_DAYS, mondayOf, WINDOW_WEEKS } from "./aggregate.js";
+import { feedbackAggregate } from "./feedback-aggregate.js";
 
 // Collections this part owns; see docs/schema/analytics.md.
 export const ANALYTICS_COLLECTIONS = {
@@ -11,9 +12,17 @@ export const ANALYTICS_COLLECTIONS = {
   people: "analytics_people",
   queue: "analytics_queue",
   summary: "analytics_summary",
+  feedbackCriteria: "analytics_feedback_criteria",
+  feedbackSprints: "analytics_feedback_sprints",
+  feedbackRoles: "analytics_feedback_roles",
+  feedbackNegative: "analytics_feedback_negative",
+  feedbackAnswers: "analytics_feedback_answers",
+  feedbackContacts: "analytics_feedback_contacts",
+  feedbackSummary: "analytics_feedback_summary",
 };
 
 function stableJson(value) {
+  if (value && typeof value === "object" && "$double" in value) return JSON.stringify(value.$double);
   if (value instanceof Date) return JSON.stringify(value.toISOString());
   if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
   if (value && typeof value === "object")
@@ -111,8 +120,24 @@ export async function runAnalytics(ctx) {
   const { id: _summaryId, ...summary } = result.summary;
   await fs.set(`${ANALYTICS_COLLECTIONS.summary}/current`, summary);
 
+  // feedback: every response (a team writes tens per sprint), see the feedback dashboard
+  const feedback = await fs.query("feedback", []);
+  const fb = feedbackAggregate(feedback, now);
+  // averages are stored as doubles (see asDouble); counts, NPS and percents stay integers
+  const RATING_FIELDS = ["average", "processes", "architecture", "taskInterest", "growth", "team", "mentor", "overall"];
+  const doubles = (rows) => rows.map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, RATING_FIELDS.includes(k) && typeof v === "number" ? asDouble(v) : v])));
+  for (const key of ["criteria", "sprints", "roles", "negative"]) fb[key] = doubles(fb[key]);
+  [fb.summary] = doubles([fb.summary]);
+  report.feedbackCriteria = await syncCollection(fs, ANALYTICS_COLLECTIONS.feedbackCriteria, fb.criteria);
+  report.feedbackSprints = await syncCollection(fs, ANALYTICS_COLLECTIONS.feedbackSprints, fb.sprints);
+  report.feedbackRoles = await syncCollection(fs, ANALYTICS_COLLECTIONS.feedbackRoles, fb.roles);
+  report.feedbackNegative = await syncCollection(fs, ANALYTICS_COLLECTIONS.feedbackNegative, fb.negative);
+  report.feedbackAnswers = await syncCollection(fs, ANALYTICS_COLLECTIONS.feedbackAnswers, fb.answers);
+  report.feedbackContacts = await syncCollection(fs, ANALYTICS_COLLECTIONS.feedbackContacts, fb.contacts);
+  await fs.set(`${ANALYTICS_COLLECTIONS.feedbackSummary}/current`, fb.summary);
+
   return {
-    read: { events: events.length, occurrences: occurrences.length, absences: absences.length, cards: cards.length, members: members ? members.length : null },
+    read: { events: events.length, occurrences: occurrences.length, absences: absences.length, cards: cards.length, members: members ? members.length : null, feedback: feedback.length },
     report,
     summary: { ...summary, updatedAt: summary.updatedAt.toISOString() },
   };

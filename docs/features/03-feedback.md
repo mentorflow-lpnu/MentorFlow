@@ -110,8 +110,8 @@ flowchart TD
 
 Only the mentor sees the dashboard.
 
-> [!WARNING]
-> Grafana doesn't read Firestore out of the box; it needs the community Firestore data source plugin, which must be checked early. If it doesn't fit, the fallback is: n8n writes daily aggregates to a Google Sheet, and the dashboard is built in Looker Studio.
+> [!NOTE]
+> Grafana reads Firestore through the community Firestore data source plugin (FireQL). It can't group or count, so the analytics workflow pre-computes every panel into `analytics_feedback_*` ([schema](../schema/analytics.md#feedback), [guide](../guides/grafana.md)). The Google Sheet / Looker Studio fallback was not needed.
 
 ## Components
 
