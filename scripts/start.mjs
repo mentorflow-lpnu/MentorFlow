@@ -179,6 +179,7 @@ MentorFlow is running
   n8n editor            ${local}
   Discord endpoint URL  ${publicUrl ? `${publicUrl}/webhook/mentorflow/discord` : "— start with --tunnel to get a public URL"}
   Tasks sheet webhook   ${publicUrl ? `${publicUrl}/webhook/mentorflow/tasks` : "—"}
-${publicUrl && !publicOk ? "  ⚠ the public URL does not answer yet; wait a minute before saving it in Discord\n" : ""}${publicUrl && kind !== "ngrok" ? "  The tunnel URL changes on every start: update it in the Developer Portal and in the sheet CONFIG.\n" : ""}  Logs: logs/n8n.log${publicUrl ? ", logs/tunnel.log" : ""}
+  Feedback form webhook ${publicUrl ? `${publicUrl}/webhook/mentorflow/feedback` : "—"}
+${publicUrl && !publicOk ? "  ⚠ the public URL does not answer yet; wait a minute before saving it in Discord\n" : ""}${publicUrl && kind !== "ngrok" ? "  The tunnel URL changes on every start: update it in the Developer Portal and in the sheet and form CONFIG; calendar links change too.\n" : ""}  Logs: logs/n8n.log${publicUrl ? ", logs/tunnel.log" : ""}
   Stop: Ctrl+C
 `);

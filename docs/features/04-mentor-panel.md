@@ -124,11 +124,13 @@ A list of people with menu access, Add (pick a person), Remove. Stored in `acces
 
 The Calendar export button in the menu sends an action with the `cal:` prefix.
 
-1. Pick a role → the bot gives a permanent link to that role's schedule: `…/calendar/student-developer.ics?key=…`.
+1. Pick a role (or All meetings) → the bot gives a permanent link to that role's schedule: `…/webhook/mentorflow/calendar?id=<role>&key=…`. **New link** replaces the key.
 2. The link is added to Google Calendar as "From URL" (the same in Outlook and Apple Calendar), and the calendar pulls changes by itself. This is the Google Calendar sync from the project topic.
 3. Opened in a browser, the same link downloads an `.ics` file that can be imported or forwarded.
 4. `key` is a secret so the schedule isn't public.
 5. Events contain the title, time, Zoom link, description and participants as text.
+
+Guide: [calendar.md](../guides/calendar.md). Data: [schema/calendars.md](../schema/calendars.md).
 
 > [!NOTE]
 > Google Calendar refreshes URL calendars with a delay of up to several hours. Reminders don't depend on it — the bot posts them.

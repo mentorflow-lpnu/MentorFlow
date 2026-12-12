@@ -15,4 +15,4 @@ How to set up, run and use the system. Feature specifications (what we build and
 | [feedback-form.md](feedback-form.md) | creating the feedback Google Form, its Apps Script, the sprint mailing, checking | written |
 | [firebase.md](firebase.md) | the Firebase project, rules, the key in `.env`, checking the connection | written |
 | [grafana.md](grafana.md) | the analytics dashboard, data source, panels, access | written |
-| `calendar.md` | subscribing to a schedule in Google Calendar and other calendars | not written |
+| [calendar.md](calendar.md) | the calendar export link and subscribing to it in Google Calendar and other calendars | written |

@@ -16,6 +16,7 @@ The contracts between the parts of the project. Each collection is described by 
 | `settings` | mentor panel | all | [settings.md](settings.md) | described |
 | `access` | mentor panel | — | [access.md](access.md) | described |
 | `panel_drafts` | mentor panel | — (internal) | [panel_drafts.md](panel_drafts.md) | described |
+| `calendars` | calendar | — (internal) | [calendars.md](calendars.md) | described |
 | `feedback`, `feedback_mailings` | feedback | analytics, mentor panel (mailings) | [feedback.md](feedback.md) | described |
 | `events` | analytics | all parts write | [events.md](events.md) | described |
 | `analytics_*` | analytics | Grafana | [analytics.md](analytics.md) | described |
@@ -29,9 +30,9 @@ The contracts between the parts of the project. Each collection is described by 
 - who writes and who reads;
 - indexes, if queries need them.
 
-## Events written by PR review, reminders, the mentor panel and feedback
+## Events written by PR review, reminders, the mentor panel, feedback and calendar
 
-The full description is in [events.md](events.md). Documents have the form `{ type, source, at, ...data }`, where `source` is `pr-review`, `reminders`, `mentor-panel` or `feedback`. Every `mentor-panel` event also has `by` — the Discord ID of who did it.
+The full description is in [events.md](events.md). Documents have the form `{ type, source, at, ...data }`, where `source` is `pr-review`, `reminders`, `mentor-panel`, `feedback` or `calendar`. Every `mentor-panel` event also has `by` — the Discord ID of who did it.
 
 | `type` | Data |
 |---|---|
@@ -55,3 +56,5 @@ The full description is in [events.md](events.md). Documents have the form `{ ty
 | `feedback_rejected` | `errors` |
 | `feedback_card_failed` | `feedbackId`, `error` |
 | `feedback_form_sent` | `sprint`, `by` |
+| `calendar_link_opened` | `calendarId`, `by` |
+| `calendar_link_reset` | `calendarId`, `by` |
