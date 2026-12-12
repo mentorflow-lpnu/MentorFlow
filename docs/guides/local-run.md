@@ -25,6 +25,16 @@ A local n8n on this computer plus a temporary public tunnel, so Discord and the 
 
 Without `NGROK_DOMAIN` the script falls back to a Cloudflare quick tunnel (`winget install --id Cloudflare.cloudflared`, no account, a new URL on every start). It needs `api.trycloudflare.com` to be reachable from your network.
 
+3. Install n8n into the project. n8n 2.x needs Node 24, and it has to be installed with Node 24 too, because its database driver is built for that Node:
+
+   ```powershell
+   nvm install 24
+   nvm use 24
+   npm install --no-save --no-package-lock n8n@2
+   ```
+
+   `npm start` then runs n8n with the newest Node 24+ from nvm for Windows, so you can switch back to another Node afterwards. Without nvm set `N8N_NODE` to a Node 24 `node.exe`; `N8N_BIN` points to an n8n installed elsewhere.
+
 ## Every run
 
 ```powershell

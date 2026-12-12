@@ -14,7 +14,18 @@ const tunnelKind = takeOption(args, "--tunnel-type", null);
 const useTunnel = takeFlag(args, "--tunnel") || Boolean(tunnelKind);
 
 const N8N = process.env.N8N_BIN ?? [join(ROOT, "node_modules/n8n/bin/n8n"), "D:/projects/university/itrp/lab2/node_modules/n8n/bin/n8n"].find(existsSync);
-const NODE = process.env.N8N_NODE ?? ["D:/tools/runtimes/nvm/v24.21.0/node.exe"].find(existsSync) ?? process.execPath;
+const NODE = process.env.N8N_NODE ?? ["D:/tools/runtimes/nvm/v24.21.0/node.exe"].find(existsSync) ?? nvmNode24() ?? process.execPath;
+
+// n8n 2.x needs Node 24+. With nvm for Windows the newest v24+ is taken from NVM_HOME (or its installs folder).
+function nvmNode24() {
+  const home = process.env.NVM_HOME;
+  if (!home) return null;
+  const nodes = [home, join(home, "installs")].filter(existsSync).flatMap((dir) =>
+    readdirSync(dir).filter((v) => /^v\d+/.test(v) && Number(v.slice(1).split(".")[0]) >= 24).map((v) => ({ v, exe: join(dir, v, "node.exe") })),
+  ).filter((n) => existsSync(n.exe));
+  nodes.sort((a, b) => b.v.localeCompare(a.v, undefined, { numeric: true }));
+  return nodes[0]?.exe ?? null;
+}
 const DATA = join(ROOT, ".n8n");
 const LOGS = join(ROOT, "logs");
 
@@ -46,6 +57,8 @@ const missing = REQUIRED.filter((k) => !fileEnv[k]);
 if (!fileEnv.FIREBASE_SERVICE_ACCOUNT && !fileEnv.FIRESTORE_TOKEN) missing.push("FIREBASE_SERVICE_ACCOUNT (npm run env:firebase -- <key.json>)");
 if (missing.length) fail(`Fill in ${envFile}:\n  ${missing.join("\n  ")}`);
 if (!N8N) fail("n8n not found: set N8N_BIN to the n8n binary (bin/n8n of an n8n 2.x install)");
+const nodeMajor = Number(spawnSync(NODE, ["--version"], { encoding: "utf8" }).stdout?.match(/^v(\d+)/)?.[1]);
+if (!(nodeMajor >= 24)) fail(`n8n 2.x needs Node 24+, found ${nodeMajor ? `v${nodeMajor}` : "none"} at ${NODE}: install it (nvm install 24) or set N8N_NODE`);
 
 const env = {
   ...process.env,
@@ -133,7 +146,8 @@ async function webhooksReady(base) {
 
 mkdirSync(LOGS, { recursive: true });
 
-const publicUrl = useTunnel ? await startTunnel(tunnelKind ?? (fileEnv.NGROK_DOMAIN ? "ngrok" : "cloudflare")) : null;
+const kind = useTunnel ? tunnelKind ?? (fileEnv.NGROK_DOMAIN ? "ngrok" : "cloudflare") : null;
+const publicUrl = kind ? await startTunnel(kind) : null;
 if (publicUrl) env.WEBHOOK_URL = `${publicUrl}/`;
 
 console.log("Building and importing workflows…");
@@ -165,6 +179,6 @@ MentorFlow is running
   n8n editor            ${local}
   Discord endpoint URL  ${publicUrl ? `${publicUrl}/webhook/mentorflow/discord` : "— start with --tunnel to get a public URL"}
   Tasks sheet webhook   ${publicUrl ? `${publicUrl}/webhook/mentorflow/tasks` : "—"}
-${publicUrl && !publicOk ? "  ⚠ the public URL does not answer yet; wait a minute before saving it in Discord\n" : ""}${publicUrl ? "  The tunnel URL changes on every start: update it in the Developer Portal and in the sheet CONFIG.\n" : ""}  Logs: logs/n8n.log${publicUrl ? ", logs/tunnel.log" : ""}
+${publicUrl && !publicOk ? "  ⚠ the public URL does not answer yet; wait a minute before saving it in Discord\n" : ""}${publicUrl && kind !== "ngrok" ? "  The tunnel URL changes on every start: update it in the Developer Portal and in the sheet CONFIG.\n" : ""}  Logs: logs/n8n.log${publicUrl ? ", logs/tunnel.log" : ""}
   Stop: Ctrl+C
 `);

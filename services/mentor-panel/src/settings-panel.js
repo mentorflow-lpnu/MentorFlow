@@ -26,6 +26,12 @@ async function writeSection(p, section, changes) {
   return stored;
 }
 
+// writeSection replaces p.settings, so the PR screen is built only after the write.
+async function savePr(p, changes, notes) {
+  const stored = await writeSection(p, "pr", changes);
+  return prScreen(p.settings, stored, notes);
+}
+
 const ch = (id) => (id ? `<#${id}>` : "not set");
 const link = (url) => url || "not set";
 
@@ -95,7 +101,7 @@ export async function settingsSection(p, action, args) {
       return channelsScreen(p.settings);
     }
     case "pr": return prScreen(s, await storedSettings(p));
-    case "prdef": return prScreen(p.settings, await writeSection(p, "pr", { defaultRoleIds: p.values }));
+    case "prdef": return savePr(p, { defaultRoleIds: p.values });
     case "prvals": {
       const e = s.pr.emojis ?? {};
       return modal("menu:set:prform", "PR settings", [
@@ -113,7 +119,7 @@ export async function settingsSection(p, action, args) {
       const hours = parsePositiveInt(f.hours, 168);
       if (hours) changes.resendAfterHours = hours; else errors.push("Hours must be a number from 1 to 168.");
       if (f.approved && f.merged && f.changes) changes.emojis = { approved: f.approved, merged: f.merged, changesRequested: f.changes };
-      return prScreen(p.settings, await writeSection(p, "pr", changes), errorList(errors));
+      return savePr(p, changes, errorList(errors));
     }
     case "lbl":
       return modal("menu:set:lblform", "Label → role", [
@@ -131,13 +137,13 @@ export async function settingsSection(p, action, args) {
       const label = args.join(":"), role = p.values[0];
       const stored = await storedSettings(p);
       if (!label || !role) return prScreen(s, stored);
-      return prScreen(p.settings, await writeSection(p, "pr", { labelRoles: { ...(stored.pr?.labelRoles ?? {}), [label]: role } }));
+      return savePr(p, { labelRoles: { ...(stored.pr?.labelRoles ?? {}), [label]: role } });
     }
     case "lbldel": {
       const stored = await storedSettings(p);
       const labelRoles = { ...(stored.pr?.labelRoles ?? {}) };
       delete labelRoles[p.values[0]];
-      return prScreen(p.settings, await writeSection(p, "pr", { labelRoles }));
+      return savePr(p, { labelRoles });
     }
     case "mtform":
       return modal("menu:set:mtsave", "Meeting settings", [
