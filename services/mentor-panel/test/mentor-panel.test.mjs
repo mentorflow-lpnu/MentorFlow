@@ -289,6 +289,23 @@ test("settings: channels, meetings, PR labels and feedback are written to settin
   assert.ok(mock.docs("events").filter((e) => e.type === "settings_changed").length >= 5);
 });
 
+test("feedback form from the panel: needs a link, asks first, then posts to General and the schedule skips that sprint", async () => {
+  const { mock, run } = setup();
+  assert.match((await run(click("menu:set:fbask"))).data.embeds[0].description, /Set the Google Form link first/);
+  await run(submit("menu:set:fbsave", { form: "https://forms.gle/x?entry.1={sprint}", dashboard: "", average: "2", sprint: "19.12.2026" }));
+  const ask = await run(click("menu:set:fbask"));
+  assert.match(ask.data.embeds[0].description, /<#778> now, for the sprint ending \*\*2026-12-19\*\*/);
+  assert.match(ask.data.embeds[0].description, /entry\.1=2026-12-19$/);
+  assert.equal(mock.channelMessages(GENERAL).length, 0, "nothing is posted before Send");
+  assert.deepEqual(ids(ask), ["menu:set:fbsend", "menu:set"]);
+
+  const sent = await run(click("menu:set:fbsend"));
+  assert.equal(sent.data.embeds[0].title, "📝 Feedback form sent");
+  const [msg] = mock.channelMessages(GENERAL);
+  assert.equal(msg.components[0].components[0].url, "https://forms.gle/x?entry.1=2026-12-19");
+  assert.equal(mock.doc("feedback_mailings/2026-12-19").by, "panel");
+});
+
 test("announcement: mentions exactly the chosen people, @everyone needs a confirmation", async () => {
   assert.deepEqual(announcementMessage({ roleIds: [DEV], userIds: ["111"], everyone: "", text: "Hi" }), {
     content: "<@&900> <@111>\nHi", allowed_mentions: { parse: [], roles: [DEV], users: ["111"] },

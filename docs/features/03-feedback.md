@@ -7,7 +7,9 @@
 
 ## When it is filled in
 
-At the end of each sprint the bot posts a message with the form link to General. The mentor sets the sprint end date in the settings ([feature 4](04-mentor-panel.md)). The link has the project and sprint prefilled, so the dashboard shows the trend by sprint.
+At the end of each sprint the bot posts a message with the form link to General. The mentor sets the sprint end date in the settings ([feature 4](04-mentor-panel.md)). The link has the sprint prefilled, so the dashboard shows the trend by sprint; the project comes from the form's script. The mentor can also send the form right away: Settings → 📝 Send the feedback form.
+
+Setting up the form: [guides/feedback-form.md](../guides/feedback-form.md). Data: [schema/feedback.md](../schema/feedback.md).
 
 ## Form fields
 
@@ -19,7 +21,7 @@ A Google Form with 4 sections.
 |---|---|---|
 | Role in the project | choice: Developer, Designer, QA, QC, DevOps, Architect, Other | yes |
 | Full name | short text | no — empty means anonymous |
-| Project / sprint | prefilled from the link, hidden | — |
+| Sprint | prefilled from the link (Google Forms has no hidden fields, so it is visible with "don't change it") | — |
 
 The role is required: without it ratings of different roles can't be compared, and it doesn't reveal the person.
 

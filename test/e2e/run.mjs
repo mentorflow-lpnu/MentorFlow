@@ -1,7 +1,7 @@
 // End-to-end: real n8n with all workflows; Firestore, Discord and GitHub are served by the in-memory mock.
-// Run: npm run e2e   (N8N_BIN / N8N_NODE override the n8n binary and Node 24; defaults point to the local ITRP lab2 install)
+// Run: npm run e2e   (N8N_BIN / N8N_NODE override the n8n binary and Node 24; by default n8n from node_modules)
 import { spawn, spawnSync } from "node:child_process";
-import { readdirSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import crypto from "node:crypto";
 import assert from "node:assert/strict";
@@ -10,7 +10,7 @@ import { toFirestoreFields } from "../../services/common/src/firestore.js";
 import { addDays, localDate, zonedToUtc } from "../../services/common/src/time.js";
 import { createMockApi, ghIssue, ghPr, mockEnv, serve } from "../support/mock-api.mjs";
 
-const N8N = process.env.N8N_BIN ?? "D:/projects/university/itrp/lab2/node_modules/n8n/bin/n8n";
+const N8N = process.env.N8N_BIN ?? [join(ROOT, "node_modules/n8n/bin/n8n"), "D:/projects/university/itrp/lab2/node_modules/n8n/bin/n8n"].find(existsSync);
 const NODE = process.env.N8N_NODE ?? "D:/tools/runtimes/nvm/v24.21.0/node.exe";
 const PORT = 5698, MOCK_PORT = 5799;
 const HOOKS = `http://localhost:${PORT}/webhook/mentorflow`;
@@ -209,6 +209,34 @@ try {
   await click("menu:ann:send");
   assert.ok(mock.channelMessages("778").some((m) => m.content === "Panel e2e announcement"), "posted to General");
   console.log("✔ N3, N7, N8, N10 every section opens; templates, access and an announcement are saved");
+
+  // feedback: the form's Apps Script posts a response; a very negative one gets a card; the form goes to General on the sprint end
+  await form("menu:set:fbsave", { form: "https://forms.gle/x?entry.1={sprint}", dashboard: "https://grafana.example/d/fb", average: "2", sprint: "2026-12-19" });
+  await choose("menu:set:chsel:mentorPanel", ["701"]);
+  await choose("menu:set:chsel:general", ["778"]);
+  const ratings = { processes: 4, architecture: 4, taskInterest: 4, growth: 4, team: 4, mentor: 4, overall: 4 };
+  const respond = (id, over = {}) => post("feedback", {
+    secret: env.MF_TASKS_SECRET, responseId: id, submittedAt: new Date().toISOString(), project: "MentorFlow", role: "QA",
+    sprint: "2026-12-19", ratings, difficulty: "ok", nps: "8", answers: {}, consent: "no", contact: "", ...over,
+  });
+  const normal = await respond("e2e-ok");
+  assert.equal(normal.status, 200);
+  assert.deepEqual(await normal.json(), { id: "e2e-ok", negative: false, card: false });
+  assert.deepEqual(await (await respond("e2e-bad", { ratings: { ...ratings, mentor: 1 }, answers: { improveProcesses: "More reviews" } })).json(), { id: "e2e-bad", negative: true, card: true });
+  const [fbCard] = mock.channelMessages("701");
+  assert.equal(fbCard.embeds[0].title, "⚠️ Negative feedback");
+  assert.equal(fbCard.components[0].components[0].url, "https://grafana.example/d/fb");
+  assert.equal(mock.doc("feedback/e2e-bad").cardMessageId, fbCard.id);
+  assert.deepEqual(await (await respond("e2e-bad")).json(), { id: "e2e-bad", duplicate: true });
+  assert.equal((await respond("e2e-x", { secret: "nope" })).status, 403);
+  assert.equal(mock.channelMessages("701").length, 1);
+  console.log("✔ B4–B5 form response → feedback document; a very negative one → card in mentor-panel, once");
+
+  await post("feedback/tick", { now: "2026-12-19T08:00:00Z" }, internal);
+  const formMsg = await waitFor(() => mock.channelMessages("778").find((m) => m.embeds?.[0]?.title === "📝 Sprint feedback"), "feedback form in General");
+  assert.equal(formMsg.components[0].components[0].url, "https://forms.gle/x?entry.1=2026-12-19");
+  assert.equal(mock.doc("feedback_mailings/2026-12-19").by, "schedule");
+  console.log("✔ B6 the form link with the sprint is posted to General on the sprint end date");
 
   console.log("\nE2E PASSED");
 } catch (e) {

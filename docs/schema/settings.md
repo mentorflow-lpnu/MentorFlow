@@ -20,7 +20,7 @@ A single document **`settings/main`** with all bot settings. Missing fields fall
 | `pr.emojis` | map | `{ approved: "✅", merged: "🟣", changesRequested: "🔁" }` | PR review |
 | `meetings.reminders` | array<integer> | `[30, 5]` | reminders |
 | `meetings.timezone` | string | `Europe/Kyiv` | reminders, calendar export |
-| `feedback.formUrl` | string | — | feedback: the Google Form link |
+| `feedback.formUrl` | string | — | feedback: the Google Form link; `{sprint}` (or `%7Bsprint%7D`) in it is replaced by the sprint end date ([feedback-form.md](../guides/feedback-form.md)) |
 | `feedback.dashboardUrl` | string | — | feedback: the dashboard link on negative feedback cards |
 | `feedback.negativeAverage` | number | `2` | feedback: a response is negative when its average ≤ this |
 | `feedback.sprintEndDate` | string `YYYY-MM-DD` | — | feedback: the day the form is sent |

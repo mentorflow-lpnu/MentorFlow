@@ -8,7 +8,7 @@ await loadEnv();
 
 const COLLECTIONS = [
   "settings", "meetings", "meeting_exceptions", "meeting_occurrences", "absences", "pr_cards", "events",
-  "templates", "announcements", "access", "feedback",
+  "templates", "announcements", "access", "feedback", "feedback_mailings",
   "analytics_summary", "analytics_daily", "analytics_weekly", "analytics_meetings", "analytics_people", "analytics_queue",
 ];
 

@@ -41,7 +41,8 @@ In Telegram a bot has its own chat with a menu. In Discord a bot lives on a serv
 │   ├── Channels — PR review, Meetings, General, mentor-panel
 │   ├── PR — tasks sheet, label → role, default role, 12 h, emojis
 │   ├── Meetings — default reminders (30, 5), time zone
-│   └── Feedback — form and dashboard links, negative thresholds, sprint end date
+│   ├── Feedback — form and dashboard links, negative thresholds, sprint end date
+│   └── 📝 Send the feedback form — to General now, with a confirmation
 └── 🔑 Access — Add (pick a person), Remove
 ```
 

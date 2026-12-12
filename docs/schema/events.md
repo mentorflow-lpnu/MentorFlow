@@ -28,6 +28,10 @@ Write with `logEvent(fs, source, type, data, now)`.
 | `reminder_sent` | reminders | `occurrenceId`, `meetingId`, `minutes` | — (the reminder count comes from `meeting_occurrences`) |
 | `absence_marked` | reminders | `occurrenceId`, `meetingId`, `userId` | — (absences come from `absences`) |
 | `meeting_started` | reminders | `occurrenceId`, `meetingId`, `absent` | — (meetings come from `meeting_occurrences`) |
+| `feedback_received` | feedback | `feedbackId`, `sprint`, `role`, `average`, `negative`, `anonymous` | — (responses come from `feedback`) |
+| `feedback_rejected` | feedback | `errors` (why the response was not saved) | — |
+| `feedback_card_failed` | feedback | `feedbackId`, `error` (no mentor-panel channel or a Discord error) | — |
+| `feedback_form_sent` | feedback | `sprint`, `by` (`schedule` or `panel`) | — |
 
 New parts add their types to this table before writing them. Analytics ignores unknown types, so adding a type never breaks the dashboard.
 
