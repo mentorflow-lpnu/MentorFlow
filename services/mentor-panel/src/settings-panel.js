@@ -3,6 +3,7 @@
 import { defaultSettings, mergeSettings } from "../../common/src/settings.js";
 import { backBtn, bar, btn, channelSelect, errorList, modal, roleSelect, screen, stringSelect, Style, textInput } from "./ui.js";
 import { isTimeZone, parseDate, parsePositiveInt, parseReminders, parseUrl } from "./parse.js";
+import { formLink, postFeedbackForm } from "../../feedback/src/mailing.js";
 
 const CHANNELS = [
   ["prReview", "PR review"],
@@ -45,7 +46,7 @@ function overviewScreen(s, notes = "") {
       btn("Meetings", "menu:set:mtform", { style: Style.PRIMARY }),
       btn("Feedback", "menu:set:fbform", { style: Style.PRIMARY }),
     ),
-    bar(backBtn("menu:home")),
+    bar(backBtn("menu:home"), btn("📝 Send the feedback form", "menu:set:fbask")),
   ], {
     fields: [
       { name: "Channels", value: CHANNELS.map(([k, name]) => `${name}: ${ch(s.channels[k])}`).join("\n") },
@@ -177,6 +178,24 @@ export async function settingsSection(p, action, args) {
       if (f.sprint && !sprint) errors.push("The sprint end date must look like 2026-12-19 or 19.12.2026."); else changes.sprintEndDate = sprint;
       await writeSection(p, "feedback", changes);
       return overviewScreen(p.settings, errorList(errors));
+    }
+    // the form for the current sprint, before its end date; the scheduled mailing then skips that sprint
+    case "fbask": {
+      const fb = s.feedback ?? {}, sprint = fb.sprintEndDate || p.today;
+      if (!fb.formUrl) return overviewScreen(s, "Set the Google Form link first (Feedback).");
+      if (!s.channels.general) return overviewScreen(s, "Set the General channel first (Channels).");
+      return screen("📝 Send the feedback form", [
+        `Post the form to ${ch(s.channels.general)} now, for the sprint ending **${sprint}**?`,
+        `Link: ${formLink(fb.formUrl, sprint)}`,
+      ].join("\n"), [
+        bar(btn("Send", "menu:set:fbsend", { style: Style.SUCCESS }), backBtn("menu:set")),
+      ]);
+    }
+    case "fbsend": {
+      const sprint = s.feedback?.sprintEndDate || p.today;
+      const res = await postFeedbackForm(p, sprint, "panel");
+      if (res.error) return overviewScreen(s, res.error);
+      return screen("📝 Feedback form sent", `Posted to ${ch(res.channelId)} for the sprint ending **${sprint}**.`, [bar(backBtn("menu:set"))]);
     }
   }
   return overviewScreen(s);

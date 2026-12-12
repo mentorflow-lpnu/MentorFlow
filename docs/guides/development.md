@@ -99,6 +99,8 @@ n8n doesn't read `.env` by itself: the variables must be in the environment of t
 | `mfReminderInteractions` | "I can't attend today", the status form, OK | Webhook `mentorflow/internal/mt` |
 | `mfAnalyticsRefresh` | `analytics_*` collections for Grafana | every hour (+ Webhook `mentorflow/analytics/refresh` for tests) |
 | `mfMentorPanel` | `/mentor` and every `menu:` button, select and form | Webhook `mentorflow/internal/menu` |
+| `mfFeedbackIntake` | Google Form response → `feedback`, a card for very negative feedback | Webhook `mentorflow/feedback` (the Apps Script, secret in the body) |
+| `mfFeedbackMailing` | the form link to General on the sprint end date | every hour (+ Webhook `mentorflow/feedback/tick` for tests) |
 
 The test webhooks require the `X-MentorFlow-Secret` header; a custom `now` is accepted only with `MF_ALLOW_NOW=true`.
 

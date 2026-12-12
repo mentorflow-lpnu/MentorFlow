@@ -86,7 +86,8 @@ The first screen shows all current values.
 | **Channels** | PR review, Meetings, General, mentor-panel — four lists, saved on pick |
 | **PR** | default roles (when no PR label matches); **Sheet, hours, emojis** — the tasks sheet link, hours before Resend, the three state emojis; **Add or change a label** — a GitHub label and its role; **Remove a label** |
 | **Meetings** | default reminders and the time zone (`Europe/Kyiv`) |
-| **Feedback** | the form and dashboard links, the negative threshold (average ≤ 2), the sprint end date |
+| **Feedback** | the form and dashboard links, the negative threshold (average ≤ 2), the sprint end date ([feedback-form.md](feedback-form.md)) |
+| **📝 Send the feedback form** | posts the form link to General right away, after a confirmation; the scheduled mailing on the sprint end date then skips that sprint |
 
 Everything goes to `settings/main` and applies on the next run of every part. Labels from `.env` are shown as _(from .env)_ and can be overridden but not removed.
 
