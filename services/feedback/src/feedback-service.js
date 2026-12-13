@@ -32,7 +32,7 @@ export async function handleFeedback(ctx, body) {
   let cardError = null;
   if (doc.negative) {
     const channelId = settings.channels.mentorPanel;
-    if (!channelId) cardError = "no mentor-panel channel in Settings → Channels";
+    if (!channelId) cardError = "no Mentor feedback channel in Settings → Channels";
     else {
       try {
         doc.cardMessageId = (await createDiscord(ctx).postMessage(channelId, negativeCard(doc, settings))).id;

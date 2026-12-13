@@ -9,7 +9,7 @@ const CHANNELS = [
   ["prReview", "PR review"],
   ["meetings", "Meetings"],
   ["general", "General"],
-  ["mentorPanel", "mentor-panel"],
+  ["mentorPanel", "Mentor feedback"],
 ];
 
 async function storedSettings(p) {

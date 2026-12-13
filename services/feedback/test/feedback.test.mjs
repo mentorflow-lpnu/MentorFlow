@@ -115,7 +115,7 @@ test("intake: a negative response is saved with a card in mentor-panel, a normal
   assert.deepEqual(events.map((e) => [e.feedbackId, e.negative, e.source]), [["ok-1", false, "feedback"], ["bad-1", true, "feedback"]]);
 });
 
-test("intake: wrong secret, invalid response, duplicate, no mentor-panel channel", async () => {
+test("intake: wrong secret, invalid response, duplicate, no mentor feedback channel", async () => {
   const { mock, send } = setup();
   assert.deepEqual(await send(response({ secret: "nope" })), { error: "bad secret" });
   assert.match((await send(response({ ratings: {} }))).error, /^Processes: a rating/);
@@ -129,7 +129,7 @@ test("intake: wrong secret, invalid response, duplicate, no mentor-panel channel
 
   const noPanel = setup({ channels: { general: GENERAL } });
   const res = await noPanel.send(response({ responseId: "bad-3", ratings: { ...good, mentor: 1 } }));
-  assert.deepEqual([res.negative, res.card, res.cardError], [true, false, "no mentor-panel channel in Settings → Channels"]);
+  assert.deepEqual([res.negative, res.card, res.cardError], [true, false, "no Mentor feedback channel in Settings → Channels"]);
   assert.ok(noPanel.mock.doc("feedback/bad-3"), "the response is saved without a card");
   assert.equal(noPanel.mock.docs("events").filter((e) => e.type === "feedback_card_failed").length, 1);
 });

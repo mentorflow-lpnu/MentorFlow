@@ -1,4 +1,4 @@
-// The negative feedback card posted to the mentor-panel channel.
+// The negative feedback card posted to the private mentor channel (Settings → Channels → Mentor feedback).
 import { linkButton, row } from "../../common/src/discord.js";
 import { CONSENT_LABELS, CRITERIA, DIFFICULTY_LABELS, OPEN_QUESTIONS } from "./feedback-form.js";
 

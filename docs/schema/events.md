@@ -30,7 +30,7 @@ Write with `logEvent(fs, source, type, data, now)`.
 | `meeting_started` | reminders | `occurrenceId`, `meetingId`, `absent` | — (meetings come from `meeting_occurrences`) |
 | `feedback_received` | feedback | `feedbackId`, `sprint`, `role`, `average`, `negative`, `anonymous` | — (responses come from `feedback`) |
 | `feedback_rejected` | feedback | `errors` (why the response was not saved) | — |
-| `feedback_card_failed` | feedback | `feedbackId`, `error` (no mentor-panel channel or a Discord error) | — |
+| `feedback_card_failed` | feedback | `feedbackId`, `error` (no Mentor feedback channel or a Discord error) | — |
 | `feedback_form_sent` | feedback | `sprint`, `by` (`schedule` or `panel`) | — |
 | `calendar_link_opened` | calendar | `calendarId` (role ID or `all`), `by` | — |
 | `calendar_link_reset` | calendar | `calendarId`, `by` (New link: the old link stops working) | — |
