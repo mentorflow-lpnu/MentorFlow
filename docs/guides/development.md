@@ -42,7 +42,9 @@ A new part is added as another `services/<name>/` folder with its own `workflows
 | `npm run test:meeting` | a test meeting in Firestore for checking reminders |
 | `npm run env:firebase -- <key.json>` | writes `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT` (base64) into `.env` |
 | `npm run firestore:check` | read-only check that the key works; document count per collection |
-| `npm run grafana:build` | builds `infra/grafana/dashboards/mentorflow-analytics.json` |
+| `npm run grafana:build` | builds both Grafana dashboards in `infra/grafana/dashboards/` |
+| `npm run feedback:demo [-- --remove]` | writes (or removes) demo feedback responses for the dashboard ([grafana.md](grafana.md)) |
+| `docker compose [--profile tunnel] up -d` | n8n with every workflow + Grafana (+ ngrok) in Docker ([setup.md](setup.md)) |
 | `npm run mentor:setup [-- --panel <channelId>]` | registers `/mentor`; with `--panel` also posts and pins "Open panel" ([guide](mentor-panel.md)) |
 
 `npm run e2e` needs n8n 2.x and Node 24. Their paths are set with `N8N_BIN` and `N8N_NODE`.
@@ -65,7 +67,10 @@ Copy `.env.example` to `.env`. What each part needs:
 | `MF_TASKS_SECRET` | the tasks sheet event check; the same value goes into the Apps Script `CONFIG` |
 | `MF_INTERNAL_URL`, `MF_INTERNAL_SECRET` | router → feature workflow calls |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT` | Firestore in the cloud |
-| `NGROK_DOMAIN` | the static ngrok domain for `npm start -- --tunnel` |
+| `NGROK_DOMAIN` | the static ngrok domain for `npm start -- --tunnel` and the Docker tunnel |
+| `NGROK_AUTHTOKEN` | the Docker tunnel only (`npm start` uses the ngrok config) |
+| `MF_PUBLIC_URL` | the public address when it isn't the ngrok domain; calendar links |
+| `N8N_PORT`, `GRAFANA_PORT`, `GRAFANA_ADMIN_PASSWORD` | Docker: host ports and the Grafana admin password |
 | `FIRESTORE_URL`, `FIRESTORE_TOKEN` | the Firestore emulator only (`http://localhost:8080/v1`, `owner`); empty for the cloud |
 
 `EVERYONE_ID` and `STUDENTS_ID` are not read by the current code.
@@ -82,7 +87,7 @@ The script checks the file, writes both variables into `.env` and prints nothing
 
 ## n8n settings
 
-n8n doesn't read `.env` by itself: the variables must be in the environment of the n8n process (for example `node --env-file=.env <n8n>` or `env_file` in Docker Compose). Besides `.env`, the Code nodes need:
+n8n doesn't read `.env` by itself: the variables must be in the environment of the n8n process (`npm start` and the root `docker-compose.yml` both pass them). Besides `.env`, the Code nodes need:
 
 - `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` — access to `$env`;
 - `NODE_FUNCTION_ALLOW_BUILTIN=crypto` — Discord and Google signatures.
@@ -107,6 +112,8 @@ n8n doesn't read `.env` by itself: the variables must be in the environment of t
 The test webhooks require the `X-MentorFlow-Secret` header; a custom `now` is accepted only with `MF_ALLOW_NOW=true`.
 
 ## Importing into n8n
+
+`npm start` and the Docker n8n do this automatically on every start. By hand:
 
 For every file in `workflows/`:
 

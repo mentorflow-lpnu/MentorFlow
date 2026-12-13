@@ -128,7 +128,7 @@ The Calendar export button in the menu sends an action with the `cal:` prefix.
 2. The link is added to Google Calendar as "From URL" (the same in Outlook and Apple Calendar), and the calendar pulls changes by itself. This is the Google Calendar sync from the project topic.
 3. Opened in a browser, the same link downloads an `.ics` file that can be imported or forwarded.
 4. `key` is a secret so the schedule isn't public.
-5. Events contain the title, time, Zoom link, description and participants as text.
+5. Events contain the title, time, Zoom link, description and participants as text. The feed covers the last 30 and the next 120 days; cancelled and moved occurrences are applied. An event lasts 60 minutes, because meetings have no end time.
 
 Guide: [calendar.md](../guides/calendar.md). Data: [schema/calendars.md](../schema/calendars.md).
 

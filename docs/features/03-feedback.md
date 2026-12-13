@@ -84,16 +84,18 @@ flowchart TD
 1. **Receiving.** The form's Apps Script (`onFormSubmit`) sends the response to n8n immediately.
 2. **Validation and normalisation.** Ratings in range, role from the list. Without a name and contact the response is stored as anonymous.
 3. **A `feedback` document.**
-4. **Very negative feedback** — at least one of (the mentor changes the thresholds in the settings):
-   - the average of the seven ratings ≤ 2.0;
-   - "Team", "Mentor" or "Project overall" = 1.
+4. **Very negative feedback** — at least one of:
+   - the average of the seven ratings ≤ 2.0 (the mentor changes this threshold: Settings → Feedback, `feedback.negativeAverage`);
+   - "Team", "Mentor" or "Project overall" = 1 (fixed).
 5. **A card in `mentor-panel`:**
    - "⚠️ Negative feedback", date, project and sprint;
    - role; name or "anonymous";
    - the seven ratings (1–2 highlighted), difficulty, NPS;
    - the open answers (long ones shortened);
    - the contact, if the participant allowed it;
-   - an "Open dashboard" button.
+   - an "Open dashboard" button, when `feedback.dashboardUrl` is set.
+
+   The card is posted once; a repeated delivery of the same response is recognised by its ID and changes nothing.
 
 ## Mentor dashboard (Grafana)
 
@@ -117,13 +119,14 @@ Only the mentor sees the dashboard.
 
 | Component | What it does |
 |---|---|
-| Google Form | 4 sections, rating grid, branching, hidden project/sprint field |
+| Google Form | 4 sections, rating grid, branching, a prefilled sprint field (the project is set in the script) |
 | Form Apps Script | `onFormSubmit` → n8n webhook |
 | n8n: feedback intake | validation, normalisation, `feedback` document |
 | n8n: negative detector | rules from `settings` → negative flag |
 | n8n: mentor card | message in `mentor-panel` |
 | n8n: form mailing | message with the link on the sprint end date |
-| Grafana | the panels above |
+| n8n: analytics | `analytics_feedback_*` for the dashboard, hourly |
+| Grafana | the panels above (`MentorFlow · Feedback`) |
 
 ## Not in the first version
 

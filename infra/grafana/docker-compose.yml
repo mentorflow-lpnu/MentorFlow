@@ -1,8 +1,9 @@
 # Grafana with the Firestore data source and the MentorFlow dashboard.
 #   cd infra/grafana && docker compose up -d   →   http://localhost:3000
 # Reads FIREBASE_PROJECT_ID and FIREBASE_SERVICE_ACCOUNT (JSON or base64, as written by
-# `npm run env:firebase`) from the project .env. If the infrastructure compose file adds n8n
-# later, this service can move there unchanged.
+# `npm run env:firebase`) from the project .env.
+# Started together with n8n by the root docker-compose.yml (docs/guides/setup.md),
+# or alone from this folder.
 services:
   grafana:
     image: grafana/grafana:11.3.0
