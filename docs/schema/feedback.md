@@ -28,7 +28,7 @@ One response of the sprint feedback form. Written by `mfFeedbackIntake` from the
 | `contact` | string | email or Discord name; always `""` when `contactConsent` is `no` |
 | `negative` | boolean | very negative feedback (rules below) |
 | `negativeReasons` | string | why, e.g. `average 1.86 ≤ 2; Mentor = 1`; `""` when not negative |
-| `cardMessageId` | string | the card in the mentor-panel channel; `""` when there is no card |
+| `cardMessageId` | string | the card in the private mentor channel (Mentor feedback in Settings); `""` when there is no card |
 
 **Very negative** — at least one of:
 - `average` ≤ `settings.feedback.negativeAverage` (default 2);
@@ -50,7 +50,7 @@ The thresholds are read at the moment of saving; changing them later doesn't re-
 
 **Queries:** none yet; the dashboard will read by `submittedAt` and `sprint` (single-field indexes, created automatically).
 
-**Access:** only the mentor sees the answers — through the dashboard and the cards in the private mentor-panel channel. Participants never see each other's responses.
+**Access:** only the mentor sees the answers — through the dashboard and the cards in the private mentor channel (e.g. `#feedback`). Participants never see each other's responses.
 
 ## `feedback_mailings`
 

@@ -59,8 +59,8 @@ On the sprint end date (Settings → Feedback → Sprint end date), from 10:00 i
 
 1. The script sends the response to n8n right after submit.
 2. n8n checks the secret and the response (7 ratings 1–5, difficulty), saves `feedback/<response ID>`.
-3. **Very negative** — average ≤ the threshold from the settings (2 by default) or Team / Mentor / Project overall = 1 — gives a card in the mentor-panel channel: date, project and sprint, role, name or "anonymous", the 7 ratings (🔴 for 1–2), difficulty, NPS, the open answers (long ones shortened to 300 characters), the contact if allowed, and the **Open dashboard** button when the dashboard link is set.
-4. Without a mentor-panel channel the response is still saved; the `feedback_card_failed` event says why there is no card.
+3. **Very negative** — average ≤ the threshold from the settings (2 by default) or Team / Mentor / Project overall = 1 — gives a card in the private mentor channel (Settings → Channels → **Mentor feedback**, e.g. `#feedback`): date, project and sprint, role, name or "anonymous", the 7 ratings (🔴 for 1–2), difficulty, NPS, the open answers (long ones shortened to 300 characters), the contact if allowed, and the **Open dashboard** button when the dashboard link is set.
+4. Without that channel the response is still saved; the `feedback_card_failed` event says why there is no card.
 
 The participant's contact is stored only after a "Yes…": after "No" any contact is dropped.
 
@@ -80,7 +80,7 @@ n8n answers every send with the result, and the script logs it (**Executions** o
 |---|---|
 | `200 {"id":"…","negative":false,"card":false}` | saved |
 | `200 {"id":"…","negative":true,"card":true}` | saved, the card is posted |
-| `200 {…,"cardError":"…"}` | saved without a card: no mentor-panel channel or a Discord error |
+| `200 {…,"cardError":"…"}` | saved without a card: no Mentor feedback channel or a Discord error |
 | `400 {"error":"Team: a rating from 1 to 5 is required"}` | not saved: the response doesn't match the form (a question was changed) |
 | `403 {"error":"bad secret"}` | `CONFIG.secret` doesn't match `.env` |
 | `404` | the workflow is not published or the address is wrong |

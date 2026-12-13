@@ -106,7 +106,7 @@ curl.exe -s -o NUL -w "%{http_code}" -X POST -d "{}" https://<NGROK_DOMAIN>/webh
 ## 6. Connect the outside pieces
 
 1. **Discord:** Developer Portal → General Information → **Interactions Endpoint URL** = the Discord endpoint → **Save Changes**. Discord checks it at once, so the containers must be running.
-2. **`/mentor`:** `npm run mentor:setup -- --panel <mentor-panel channel ID>` registers the command and pins "Open panel" in a private mentor channel ([mentor-panel.md](mentor-panel.md)).
+2. **`/mentor`:** create a private channel for the mentor role and the bot, e.g. `#feedback`. `npm run mentor:setup -- --panel <its ID>` registers the command and pins "Open panel" there ([mentor-panel.md](mentor-panel.md)). In `/mentor` → Settings → Channels set **Meetings** to the meetings channel (reminders go there unless a meeting picks its own) and **Mentor feedback** to the private channel, so negative feedback cards are not seen by students.
 3. **Tasks sheet:** its Apps Script `CONFIG.webhookUrl` = the tasks sheet webhook, `secret` = `MF_TASKS_SECRET` → run `install` ([tasks-sheet.md](tasks-sheet.md)).
 4. **Feedback form:** create it with its Apps Script ([feedback-form.md](feedback-form.md)), set the sprint end date in `/mentor` → Settings.
 5. **Grafana:** change the admin password on the first login. Optionally `npm run feedback:demo` fills the feedback dashboard with removable demo responses ([grafana.md](grafana.md)).
