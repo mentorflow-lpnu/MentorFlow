@@ -10,7 +10,7 @@ Task size: **S** — up to a day, **M** — 2–3 days, **L** — a week. Status
 
 | Developer | Part | Done |
 |---|---|---|
-| Developer 1 — Roman | Discord router, PR review, meeting reminders | 11 / 13 |
+| Developer 1 — Roman | Discord router, PR review, meeting reminders | 13 / 13 |
 | Developer 2 — Nastia | mentor panel | 11 / 11 |
 | Developer 3 — Bohdan | feedback, analytics, calendar export, infrastructure | 10 / 10 |
 
@@ -31,10 +31,10 @@ Task size: **S** — up to a day, **M** — 2–3 days, **L** — a week. Status
 | R9 | "I can't attend today" and statuses | M | ✅ |
 | R10 | Meeting start and the OK button | S | ✅ |
 | R11 | Tests and documentation | M | ✅ |
-| R12 | Launch on a real n8n: `.env`, workflow import, public URL, Interactions Endpoint, sheet script | S | ⬜ |
-| R13 | Live check of features 1 and 2 with real Discord, GitHub, Firestore and the tasks sheet | M | ⬜ |
+| R12 | Launch on a real n8n: `.env`, workflow import, public URL, Interactions Endpoint, sheet script | S | ✅ |
+| R13 | Live check of features 1 and 2 with real Discord, GitHub, Firestore and the tasks sheet | M | ✅ |
 
-R1–R11 are verified by unit tests and an end-to-end run on a real n8n with mocked Discord, GitHub and Firestore.
+R1–R11 are verified by unit tests and an end-to-end run on a real n8n with mocked Discord, GitHub and Firestore. R12–R13 were done live on 2026-11-23: PR cards with role mentions and state reactions in #pr-review, reminders 30 and 5 min before, the absence form and the start summary in #general-meetings.
 
 ## Developer 2 — Nastia
 
@@ -54,7 +54,7 @@ R1–R11 are verified by unit tests and an end-to-end run on a real n8n with moc
 | N10 | Access | S | ✅ |
 | N11 | Tests and documentation | M | ✅ |
 
-N1–N11 are verified by unit tests and an end-to-end run on a real n8n with mocked Discord and Firestore. A live check in Discord is pending, together with R12–R13.
+N1–N11 are verified by unit tests and an end-to-end run on a real n8n with mocked Discord and Firestore. The panel was also checked live in Discord on 2026-12-12: meetings, templates, announcement, settings and access.
 
 ## Developer 3 — Bohdan
 
