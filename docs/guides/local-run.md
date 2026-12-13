@@ -2,7 +2,7 @@
 
 ← [Guides](README.md)
 
-A local n8n on this computer plus a temporary public tunnel, so Discord and the tasks sheet can reach it. Nothing is deployed.
+A local n8n on this computer plus a temporary public tunnel, so Discord and the tasks sheet can reach it. Nothing is deployed. The same with Docker (n8n + Grafana + tunnel in one command) is in [setup.md](setup.md).
 
 ## Once
 

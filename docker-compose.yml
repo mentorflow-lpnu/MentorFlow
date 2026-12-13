@@ -1,0 +1,64 @@
+# The whole MentorFlow environment: n8n with every workflow, Grafana with both dashboards,
+# and (profile "tunnel") the public HTTPS address for Discord, Apps Script and calendar links.
+#   docker compose up -d                      n8n http://localhost:5678, Grafana http://localhost:3000
+#   docker compose --profile tunnel up -d     + ngrok on NGROK_DOMAIN (needs NGROK_AUTHTOKEN in .env)
+# Everything is read from .env next to this file. Step by step: docs/guides/setup.md.
+name: mentorflow
+
+include:
+  - infra/grafana/docker-compose.yml
+
+services:
+  n8n:
+    image: n8nio/n8n:2.50.9
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # the router calls the feature workflows inside the same container
+      MF_INTERNAL_URL: http://localhost:5678/webhook
+      # inside the container n8n always listens on 5678; N8N_PORT in .env only changes the host port
+      N8N_PORT: "5678"
+      # public address n8n shows for its webhooks; calendar links use MF_PUBLIC_URL first
+      WEBHOOK_URL: ${MF_PUBLIC_URL:-https://${NGROK_DOMAIN:-localhost}}/
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      N8N_EXPRESSION_ENGINE: legacy
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      GENERIC_TIMEZONE: Europe/Kyiv
+      TZ: Europe/Kyiv
+    # import and publish every built workflow (workflows/*.json) on each start, then run n8n;
+    # re-importing replaces a workflow with the same ID, so an update is just a restart
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        for f in /workflows/*.json; do
+          n8n import:workflow --input="$$f" >/dev/null
+          n8n publish:workflow --id="$$(basename "$$f" .json)" >/dev/null
+        done
+        echo "MentorFlow: $$(ls /workflows/*.json | wc -l) workflows imported and published"
+        exec n8n start
+    ports: ["${N8N_PORT:-5678}:5678"]
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./workflows:/workflows:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  ngrok:
+    image: ngrok/ngrok:3
+    profiles: [tunnel]
+    restart: unless-stopped
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    command: ["http", "--url=${NGROK_DOMAIN:-}", "n8n:5678", "--log=stdout"]
+    depends_on:
+      n8n:
+        condition: service_healthy
+
+volumes:
+  n8n-data:

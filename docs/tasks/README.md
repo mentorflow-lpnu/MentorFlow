@@ -12,7 +12,7 @@ Task size: **S** — up to a day, **M** — 2–3 days, **L** — a week. Status
 |---|---|---|
 | Developer 1 — Roman | Discord router, PR review, meeting reminders | 11 / 13 |
 | Developer 2 — Nastia | mentor panel | 11 / 11 |
-| Developer 3 — Bohdan | feedback, analytics, calendar export, infrastructure | 8 / 10 |
+| Developer 3 — Bohdan | feedback, analytics, calendar export, infrastructure | 10 / 10 |
 
 ## Developer 1 — Roman
 
@@ -62,7 +62,7 @@ N1–N11 are verified by unit tests and an end-to-end run on a real n8n with moc
 
 | ID | Task | Size | Status |
 |---|---|---|---|
-| B1 | Infrastructure | M | ⬜ |
+| B1 | Infrastructure | M | ✅ |
 | B2 | `feedback`, `events` schemas | S | ✅ |
 | B3 | Google Form | S | ✅ |
 | B4 | Feedback intake → `feedback` | M | ✅ |
@@ -71,7 +71,7 @@ N1–N11 are verified by unit tests and an end-to-end run on a real n8n with moc
 | B7 | Grafana: Firestore and the feedback dashboard | L | ✅ |
 | B8 | PR and meeting dashboard | M | ✅ |
 | B9 | Calendar export (`.ics` subscription) | M | ✅ |
-| B10 | Tests and documentation | M | ⬜ |
+| B10 | Tests and documentation | M | ✅ |
 
 ## Ownership
 
@@ -94,7 +94,7 @@ The owner describes the schema or format in [`docs/schema/`](../schema/README.md
 | `pr_cards`, `absences` schemas | Roman | Bohdan (dashboard) | end of week 1 | ✅ |
 | `events` schema | Bohdan | everyone writes their events | end of week 1 | ✅ |
 | Discord prefixes and entry point | Roman | Nastia (`menu:`), Bohdan (`cal:`, `fb:`) | end of week 1 | ✅ |
-| Firebase credentials, `.env.example` | Bohdan | everyone | end of week 1 | `.env.example` ✅, Firebase ⬜ |
+| Firebase credentials, `.env.example` | Bohdan | everyone | end of week 1 | ✅ ([firebase.md](../guides/firebase.md)) |
 
 ```mermaid
 flowchart LR
